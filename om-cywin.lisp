@@ -303,6 +303,7 @@
         lnotes-band-midic-filter
         lnotes-cb-range-filter
         lnotes-delete-overlaps
+        lnotes-find-closest
         lnotes-fixed-length
         lnotes-legato
         lnotes-no-chan

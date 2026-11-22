@@ -1636,3 +1636,191 @@
 ;  ***  ;
 ;-------;
 
+
+;==================================================
+;               LNOTES-FIND-CLOSEST
+;==================================================
+
+(defun lnotes-tie-break-mode (tie-break)   ; ukryj
+  "Returns :down, :up or :random for TIE-BREAK given as a symbol, keyword or string."
+
+  (let ((name (if tie-break (string tie-break) "DOWN")))
+    (cond ((string-equal name "down") :down)
+          ((string-equal name "up") :up)
+          ((string-equal name "random") :random)
+          (t (om-print (format nil "lnotes-find-closest: unknown :tie-break ~A - :down used (possible values: :down :up :random)" tie-break))
+             :down)))
+)
+
+(defun lnotes-match-chord (a b mode)   ; ukryj
+  "A = pitches of a chord, B = available pitches, both sorted ascending, without duplicates.
+Returns a list with one element per pitch of A: the pitch of B assigned to it or NIL.
+Every pitch of B is used at most once, as many pitches of A as possible get a pitch,
+and the sum of distances is the smallest possible. MODE (:down :up :random) decides at a tie."
+
+  (let* ((k (length a))
+         (m (length b))
+         (av (coerce a 'vector))
+         (bv (coerce b 'vector))
+         (matched (make-list k :initial-element nil)))
+    (when (and (> k 0) (> m 0))
+      (let* ((lowest (min (aref av 0) (aref bv 0)))
+             (highest (max (aref av (1- k)) (aref bv (1- m))))
+             (pen (+ 1 (* (+ k 1) (- highest lowest))))
+             (dp (make-array (list (1+ k) (1+ m)) :initial-element 0))
+             (i k)
+             (j m))
+        (loop for row from 1 to k
+              do (setf (aref dp row 0) (* row pen)))
+        (loop for row from 1 to k
+              do (loop for col from 1 to m
+                       do (setf (aref dp row col)
+                                (min (+ (aref dp (1- row) (1- col))
+                                        (abs (- (aref av (1- row)) (aref bv (1- col)))))
+                                     (aref dp row (1- col))
+                                     (+ (aref dp (1- row) col) pen)))))
+        (loop while (and (> i 0) (> j 0))
+              do (let* ((best (aref dp i j))
+                        (take (= best (+ (aref dp (1- i) (1- j))
+                                         (abs (- (aref av (1- i)) (aref bv (1- j)))))))
+                        (skip (= best (aref dp i (1- j))))
+                        (use-take (cond ((and take skip)
+                                         (cond ((eq mode :up) t)
+                                               ((eq mode :random) (zerop (random 2)))
+                                               (t nil)))
+                                        (take t)
+                                        (t nil))))
+                   (cond (use-take
+                          (setf (nth (1- i) matched) (aref bv (1- j)))
+                          (decf i)
+                          (decf j))
+                         (skip (decf j))
+                         (t (decf i)))))))
+    matched)
+)
+
+(defun lnotes-covering-pitches (lnotes onset dur)   ; ukryj
+  "Pitches (sorted ascending, without duplicates) of the notes of LNOTES that sound
+during the whole time from ONSET to ONSET + DUR (they start at ONSET or earlier
+and end at ONSET + DUR or later)."
+
+  (let ((note-end (+ onset dur))
+        (pitches nil))
+    (dolist (note lnotes)
+      (when (and (<= (second note) onset)
+                 (>= (+ (second note) (third note)) note-end))
+        (pushnew (first note) pitches :test #'=)))
+    (sort pitches #'<))
+)
+
+(defmethod! lnotes-find-closest ((lnotes-1 list) (lnotes-2 list) &key (tie-break :down))
+
+  :initvals '(nil nil :down)
+  :indoc '("lnotes" "lnotes with the available pitches" "choice when two pitches are equally distant: :down, :up or :random")
+  :outdoc '("lnotes-1 with the closest pitches from lnotes-2" "midicent differences")
+  :icon 9100
+  :numouts 2
+  :doc "Moves each note of <lnotes-1> to the closest pitch (midicents) among the notes of <lnotes-2> that sound during the whole note: they start at its onset or earlier and end at its end (onset + dur) or later. The times need not be equal - the note of <lnotes-1> may lie inside a longer note of <lnotes-2>. Notes that overlap it only partly are not taken.
+
+Notes are lnotes: (midic onset dur vel offset chan legato).
+
+Each channel of <lnotes-1> is analysed separately. The channels of <lnotes-2> do not matter: it is treated as one channel and a pitch available several times counts once.
+
+A chord (notes of one channel of <lnotes-1> with the same onset and duration) keeps its number of pitches: different pitches of the chord always get different pitches of <lnotes-2>, chosen so that the sum of distances is the smallest. When <lnotes-2> has fewer pitches sounding during the chord than the chord has, the remaining notes get NIL and a warning is printed in the Listener.
+
+Output 1: the notes of <lnotes-1>, in the same order, with the new pitch; all other parameters (onset, dur, vel, offset, chan, legato) are kept. NIL when no pitch was found.
+Output 2: list of differences in midicents (new pitch minus old pitch; NIL when no pitch was found).
+
+<tie-break> decides when two solutions are equally distant: :down (default) takes the lower pitch, :up the higher one, :random draws one of them."
+
+  (let ((mode (lnotes-tie-break-mode tie-break))
+        (cands (make-hash-table :test #'equalp))
+        (chords (make-hash-table :test #'equalp))
+        (matches (make-hash-table :test #'equalp))
+        (n-missing 0)
+        (found nil)
+        (diffs nil))
+    (dolist (note lnotes-1)
+      (pushnew (first note) (gethash (list (sixth note) (second note) (third note)) chords) :test #'=))
+    (maphash #'(lambda (chord-id pitches)
+                 (let* ((a (sort (copy-list pitches) #'<))
+                        (time-id (rest chord-id))
+                        (b (multiple-value-bind (pitches known) (gethash time-id cands)
+                             (if known
+                                 pitches
+                               (setf (gethash time-id cands)
+                                     (lnotes-covering-pitches lnotes-2 (first time-id) (second time-id))))))
+                        (matched (lnotes-match-chord a b mode)))
+                   (when (and b (> (length a) (length b)))
+                     (incf n-missing (- (length a) (length b))))
+                   (setf (gethash chord-id matches) (mapcar #'cons a matched))))
+             chords)
+    (dolist (note lnotes-1)
+      (let ((new-midic (cdr (assoc (first note)
+                                   (gethash (list (sixth note) (second note) (third note)) matches)
+                                   :test #'=))))
+        (push (if new-midic (cons new-midic (copy-list (rest note))) nil) found)
+        (push (if new-midic (- new-midic (first note)) nil) diffs)))
+    (when (> n-missing 0)
+      (om-print (format nil "lnotes-find-closest: ~A pitch(es) got NIL - a chord of lnotes-1 has more pitches than lnotes-2 has during this chord" n-missing)))
+    (values (nreverse found) (nreverse diffs)))
+)
+
+(defun lnotes-find-closest-test ()   ; ukryj
+  "Test of lnotes-find-closest: prints the names of failed checks or OK in the Listener.
+One warning about a pitch that got NIL is expected (check: too few pitches)."
+
+  (let ((l1 '((6000 0 500 80 0 1 0) (6050 0 500 70 0 1 0) (6050 0 500 60 0 2 0)
+              (6700 500 250 70 0 1 0) (7200 1000 500 60 0 3 0) (6000 0 500 50 0 1 0)
+              (6450 3000 100 64 0 4 0)))
+        (l1-big '((6000 2000 1000 80 0 2 0) (6400 2000 1000 80 0 2 0) (6700 2000 1000 80 0 2 0)))
+        (l2 '((6040 0 500 90 0 5 0) (6040 0 500 70 0 9 0) (6300 0 600 90 0 5 0)
+              (5900 100 1000 90 0 2 0) (6600 500 250 90 0 7 0) (6800 400 400 90 0 1 0)
+              (5000 500 250 90 0 1 0) (7200 1000 250 90 0 1 0) (7300 1200 800 90 0 1 0)
+              (6100 2000 1000 90 0 4 0) (6650 1900 1200 90 0 6 0)
+              (6500 2900 400 90 0 3 0) (6440 3050 100 90 0 3 0) (6460 2900 150 90 0 3 0)))
+        (failed nil))
+    (multiple-value-bind (found diffs) (lnotes-find-closest l1 l2)
+      (unless (and (equal (mapcar #'first found) '(6040 6300 6040 6600 nil 6040 6500))
+                   (equal diffs '(40 250 -10 -100 nil 40 50)))
+        (push "down (default)" failed))
+      (unless (and (equal (first found) '(6040 0 500 80 0 1 0))
+                   (equal (second found) '(6300 0 500 70 0 1 0))
+                   (equal (third found) '(6040 0 500 60 0 2 0))
+                   (equal (sixth found) '(6040 0 500 50 0 1 0)))
+        (push "parameters of lnotes-1 kept" failed))
+      (unless (equal (seventh found) '(6500 3000 100 64 0 4 0))
+        (push "note inside a longer note" failed))
+      (unless (null (fifth found))
+        (push "partly overlapping notes rejected" failed)))
+    (multiple-value-bind (found diffs) (lnotes-find-closest l1 l2 :tie-break :up)
+      (unless (and (equal (mapcar #'first found) '(6040 6300 6040 6800 nil 6040 6500))
+                   (equal diffs '(40 250 -10 100 nil 40 50)))
+        (push "up" failed)))
+    (multiple-value-bind (found diffs) (lnotes-find-closest l1 l2 :tie-break 'down)
+      (unless (and (equal (mapcar #'first found) '(6040 6300 6040 6600 nil 6040 6500))
+                   (equal diffs '(40 250 -10 -100 nil 40 50)))
+        (push "down as plain symbol" failed)))
+    (multiple-value-bind (found diffs) (lnotes-find-closest l1-big l2)
+      (unless (and (equal (mapcar #'first found) '(6100 nil 6650))
+                   (equal diffs '(100 nil -50)))
+        (push "too few pitches" failed)))
+    (let ((n-low 0)
+          (n-high 0)
+          (others-ok t))
+      (dotimes (i 200)
+        (multiple-value-bind (found diffs) (lnotes-find-closest l1 l2 :tie-break :random)
+          (cond ((= (first (fourth found)) 6600) (incf n-low))
+                ((= (first (fourth found)) 6800) (incf n-high)))
+          (unless (and (equal (mapcar #'first (list (first found) (second found) (third found)
+                                                    (fifth found) (sixth found) (seventh found)))
+                              '(6040 6300 6040 nil 6040 6500))
+                       (= (abs (fourth diffs)) 100))
+            (setf others-ok nil))))
+      (unless (and others-ok (= (+ n-low n-high) 200) (> n-low 50) (> n-high 50))
+        (push "random" failed)))
+    (if failed
+        (om-print (format nil "lnotes-find-closest-test: BLAD w: ~{~A~^, ~}" (reverse failed)))
+      (om-print "lnotes-find-closest-test: OK"))
+    (null failed))
+)
