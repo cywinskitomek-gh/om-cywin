@@ -214,6 +214,7 @@
         tensions-to-llmidic
         vel-to-dyn-mark
         velocity-to-dynamics-markings
+        voice-leading-path
         voice-to-midifile
       )
     nil)

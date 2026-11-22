@@ -1253,6 +1253,151 @@ of notes differs, voices of the smaller chord may split/merge.
                 (mapcar #'second sorted))))))
 
 ;==================================================
+; voice-leading-path: po jednym akordzie z kazdego onsetu,
+; najmniejszy laczny ruch glosow w calym przebiegu
+
+(defun %vl-path-better (a b)   ; ukryj
+  "T when cost A = (total leap) is better than B (smaller total, then smaller leap); B may be NIL."
+  (or (null b)
+      (< (first a) (first b))
+      (and (= (first a) (first b)) (< (second a) (second b))))
+)
+
+(defmethod! voice-leading-path ((lsets list) &key start max-leap)
+
+  :initvals '(nil nil nil)
+  :indoc '("list of rows (one per onset), each a list of chords (lmidic)"
+           "chord before the first onset (lmidic) or nil"
+           "biggest allowed leap of one voice in midicents or nil")
+  :outdoc '("chosen chords, one per onset" "indices of the chosen chords in their rows (from 0)"
+            "for each chord (total-movement biggest-leap) from the previous one")
+  :numouts 3
+  :icon 9107
+  :doc "Chooses one chord (lmidic) from every row of <lsets> (one row = one onset) so that the
+voice movement between consecutive chords is the smallest over the whole sequence
+(the whole path is optimised at once, not chord after chord).
+
+Voice movement is measured as in RANK-KEY-SETS (voice-leading): voices are connected
+without crossing, from the bottom; when the number of notes differs, voices of the
+smaller chord may split/merge.
+
+<start> - chord before the first onset; nil = the first chord is free.
+<max-leap> - biggest allowed leap of one voice (midicents); chords needing a bigger leap
+are not connected. When no path exists, the Listener says so and the outputs are NIL.
+Empty rows are skipped. A row may also be a single chord.
+At equal total movement the path with the smaller biggest leap wins, then the earlier chord in the row.
+
+1st output: chosen chords, one per row
+2nd output: their indices in the rows (from 0, as for NTH)
+3rd output: for each chord (total-movement biggest-leap) from the previous chord
+            (for the first chord: from <start>, NIL without <start>)"
+
+  (let* ((rows (mapcar #'(lambda (r) (coerce (%key-sets-lists r) 'vector))
+                       (remove nil lsets)))
+         (nr (length rows)))
+    (if (zerop nr)
+        (values nil nil nil)
+      (let ((cost (make-array nr))
+            (back (make-array nr)))
+        ;; pierwszy wiersz
+        (let* ((r0 (first rows))
+               (c0 (make-array (length r0) :initial-element nil)))
+          (dotimes (k (length r0))
+            (setf (aref c0 k)
+                  (if start
+                      (multiple-value-bind (vl leap) (%voice-leading start (aref r0 k) max-leap)
+                        (and vl (list vl leap)))
+                    (list 0 0))))
+          (setf (aref cost 0) c0
+                (aref back 0) (make-array (length r0) :initial-element nil)))
+        ;; kolejne wiersze
+        (loop for r from 1 below nr
+              for prow = (nth (1- r) rows)
+              for row = (nth r rows)
+              do (let ((cr (make-array (length row) :initial-element nil))
+                       (br (make-array (length row) :initial-element nil))
+                       (pcost (aref cost (1- r))))
+                   (dotimes (k (length row))
+                     (let ((best nil) (bp nil))
+                       (dotimes (p (length prow))
+                         (let ((pc (aref pcost p)))
+                           (when pc
+                             (multiple-value-bind (vl leap) (%voice-leading (aref prow p) (aref row k) max-leap)
+                               (when vl
+                                 (let ((cand (list (+ (first pc) vl) (max (second pc) leap))))
+                                   (when (%vl-path-better cand best)
+                                     (setf best cand bp p))))))))
+                       (setf (aref cr k) best
+                             (aref br k) bp)))
+                   (setf (aref cost r) cr
+                         (aref back r) br)))
+        ;; koniec sciezki
+        (let ((best nil) (bk nil) (last-cost (aref cost (1- nr))))
+          (dotimes (k (length last-cost))
+            (let ((c (aref last-cost k)))
+              (when (and c (%vl-path-better c best))
+                (setf best c bk k))))
+          (if (null bk)
+              (progn
+                (om-print "voice-leading-path: no path - try a bigger :max-leap (or nil)")
+                (values nil nil nil))
+            (let ((idx (list bk)))
+              (loop for r from (1- nr) downto 1
+                    do (push (aref (aref back r) (first idx)) idx))
+              (let* ((chords (loop for r from 0 below nr
+                                   for k in idx
+                                   collect (copy-list (aref (nth r rows) k))))
+                     (steps (loop for c in chords
+                                  for prev = start then pc
+                                  for pc = c
+                                  collect (if prev
+                                              (multiple-value-bind (vl leap) (%voice-leading prev c max-leap)
+                                                (list vl leap))
+                                            nil))))
+                (values chords idx steps))))))))
+)
+
+(defun voice-leading-path-test ()   ; ukryj
+  "Test of voice-leading-path: prints the names of failed checks or OK in the Listener.
+One message 'no path' is expected (check: max-leap 600)."
+
+  (let ((rows '(((5800 6100 6200) (5800 6200 7300) (6000 6100 6200) (6100 6200 6500) (6100 6200 7000) (6100 6200 7200) (6200 6500 7300) (6200 7000 7300))
+                ((5900 6700 6800) (6400 6700 6800) (6600 6700 6800) (6700 6800 7100) (6700 6800 7600))
+                ((5800 6100 7400) (5800 7300 7400) (6000 6100 7400) (6000 7300 7400) (6100 6300 7400) (6100 6500 7400) (6100 7000 7400) (6100 7200 7400) (6300 7300 7400) (6500 7300 7400) (7000 7300 7400) (7200 7300 7400))
+                ((5900 6100 6700) (6100 6200 6700) (6100 6400 6700) (6100 6600 6700) (6100 6700 6900) (6100 6700 7100) (6100 6700 7400) (6100 6700 7600))
+                ((6100 6700)) ((6700 7300)) ((6000 6100) (6000 7300)) ((6600 6700))
+                ((6100 7200) (7200 7300)) ((5900 6700)) ((6100 6500) (6500 7300)) ((6700 7100))))
+        (failed nil))
+    (multiple-value-bind (chords idx steps) (voice-leading-path rows)
+      (unless (and (equal idx '(4 0 5 4 0 0 1 0 0 0 0 0))
+                   (equal (first chords) '(6100 6200 7000))
+                   (null (first steps))
+                   (equal (second steps) '(900 500))
+                   (= (reduce #'+ (mapcar #'first (rest steps))) 9200))
+        (push "no start" failed)))
+    (multiple-value-bind (chords idx steps) (voice-leading-path rows :start '(6000 6400 6700))
+      (declare (ignore chords))
+      (unless (and (equal idx '(3 0 5 4 0 0 1 0 0 0 0 0))
+                   (equal (first steps) '(500 200))
+                   (equal (second steps) '(1000 500))
+                   (= (reduce #'+ (mapcar #'first steps)) 9800))
+        (push "start" failed)))
+    (multiple-value-bind (chords idx) (voice-leading-path rows :max-leap 700)
+      (declare (ignore chords))
+      (unless (equal idx '(4 0 5 4 0 0 1 0 0 0 0 0))
+        (push "max-leap 700" failed)))
+    (unless (null (voice-leading-path rows :max-leap 600))
+      (push "max-leap 600" failed))
+    (multiple-value-bind (chords idx) (voice-leading-path (append (subseq rows 0 3) (list nil) (subseq rows 3)))
+      (unless (and (equal idx '(4 0 5 4 0 0 1 0 0 0 0 0)) (= (length chords) 12))
+        (push "empty row skipped" failed)))
+    (if failed
+        (om-print (format nil "voice-leading-path-test: BLAD w: ~{~A~^, ~}" (reverse failed)))
+      (om-print "voice-leading-path-test: OK"))
+    (null failed))
+)
+
+;==================================================
 ; sonogram->chord-seq: wyjscia GOERTZEL-SONOGRAM -> CHORD-SEQ
 ; Velocity liniowo w decybelach: najglosniejsza skladowa calego dzwieku = 127,
 ; <range-db> dB ponizej niej = 0 (np. przy 40 dB: -10 dB -> 95, -20 dB -> 64).
