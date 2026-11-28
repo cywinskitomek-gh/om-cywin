@@ -531,11 +531,6 @@
 
 )
 
-(defun join-string-list (string-list)
-  "Joins a list of strings with spaces."
-
-    (format nil "~{~A~^ ~}" string-list))
-
 ;=========================================================
 
 (defvar *digits*

@@ -537,7 +537,6 @@
         frequency-ratio-to-semitones
         harmonic-ser
         hex->rgb
-        join-string-list
         line-in-pic-interpole
         line-in-pic-spline-interpole
         line-interpole
