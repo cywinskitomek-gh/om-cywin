@@ -144,7 +144,6 @@
         phi
         phi^2
         phi^n
-        pi
         tempered-semitone
         tempered-whole-tone
       )

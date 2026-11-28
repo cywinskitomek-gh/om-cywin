@@ -25,9 +25,6 @@
 (defun 1/phi^n (n)
   "1/phi to the power n." (/ (phi^n n)))
 
-(defun pi ()
-  "The number pi." pi)
-
 (defun 2pi ()
   "2 pi." (+ pi pi))
 
