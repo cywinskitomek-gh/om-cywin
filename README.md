@@ -7,6 +7,8 @@ A general-purpose toolbox for algorithmic composition in OpenMusic: note lists a
 MIDI, audio analysis, BPFs, probability, charts, colour LUTs and pictures — and a harmonic model
 based on **tension**.
 
+Listed in the official [OpenMusic Libraries](https://openmusic-project.github.io/libraries) catalogue (IRCAM).
+
 ## Contents
 
 | Menu | What is inside |
