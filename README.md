@@ -4,7 +4,7 @@ An [OpenMusic 8 (IRCAM)](https://openmusic-project.github.io) library by Tomasz 
 Tomasz Cywiński is a composer, arranger and orchestrator from Toruń, Poland.
 
 A general-purpose toolbox for algorithmic composition in OpenMusic: note lists and sequences,
-MIDI, audio analysis, BPFs, probability, charts, colour LUTs and pictures — and a harmonic model
+MIDI, audio analysis, BPFs, probability, charts, colour LUTs and pictures - and a harmonic model
 based on **tension**.
 
 Listed in the official [OpenMusic Libraries](https://openmusic-project.github.io/libraries) catalogue (IRCAM).
@@ -26,7 +26,7 @@ Listed in the official [OpenMusic Libraries](https://openmusic-project.github.io
 Every box has an English description; the reference pages are in `reference-pages/index.html`
 ([online](https://cywinskitomek-gh.github.io/om-cywin/reference-pages/index.html)).
 
-**[Interactive map of the library](https://cywinskitomek-gh.github.io/om-cywin/map/)** — every box, what it calls
+**[Interactive map of the library](https://cywinskitomek-gh.github.io/om-cywin/map/)** - every box, what it calls
 and what calls it, with links to its reference page and source. Use it as a help page.
 
 The icons (`resources/icon/9100–9122`, without 9115) are the library's own set, one per menu group; their SVG sources are in `extras/icons-svg/`.
@@ -49,8 +49,8 @@ Note names follow the OpenMusic convention: C3 = MIDI 60 = 6000 midicents.
 
 ## Authors
 
-- Tomasz Cywiński — concept, the tension system, code
-- Claude (Anthropic) — code, co-written with Tomasz Cywiński
+- Tomasz Cywiński - concept, the tension system, code
+- Claude (Anthropic) - code, co-written with Tomasz Cywiński
 
 ## Installation
 
@@ -61,7 +61,7 @@ Note names follow the OpenMusic convention: C3 = MIDI 60 = 6000 midicents.
 
 **Compiled on load.** The loader (`om-cywin.lisp`) does not just read the Lisp sources: it calls
 `compile&load` on each file, so OpenMusic compiles it to native code (a fasl file next to the source)
-and loads that. Compiled functions evaluate much faster than interpreted ones — this matters in loops
+and loads that. Compiled functions evaluate much faster than interpreted ones - this matters in loops
 over long note lists, matrices and audio analysis. The compiler is built into OpenMusic, so no separate
 LispWorks licence is needed. A file is recompiled only when its source has changed; the first load
 therefore takes a little longer, later loads are quick.
@@ -74,7 +74,7 @@ Copyright (C) 2026 Tomasz Cywiński.
 
 om-cywin is free software: you can redistribute it and/or modify it under the terms of the
 GNU General Public License as published by the Free Software Foundation, either version 3 of the
-License, or (at your option) any later version — the same licence as OpenMusic. See `LICENSE`.
+License, or (at your option) any later version - the same licence as OpenMusic. See `LICENSE`.
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
 without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
