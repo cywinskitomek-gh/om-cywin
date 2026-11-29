@@ -1023,4 +1023,5 @@ Inverse of hex->rgb."
                        (when echo (setf (capi::simple-pane-font echo) lf))))))))))
       t)))
 
-(om-cywin-set-fonts)
+;; tylko macOS: tam OM ma domyslnie czcionke proporcjonalna; Linux i Windows zostaja przy swoich czcionkach mono
+#+cocoa (om-cywin-set-fonts)
