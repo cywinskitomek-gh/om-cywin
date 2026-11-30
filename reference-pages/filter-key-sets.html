@@ -60,7 +60,7 @@ P,UL,LI, TD {
 <td>
 - <font color=333366><b>sets</b></font>
 </td>
-<td>lmidic list</td>
+<td>lists of midic</td>
 <td>[default = (quote ((6000 6400 6700) (5500 6400 7600)))]</td>
 </tr>
 <tr>
@@ -93,7 +93,7 @@ P,UL,LI, TD {
 <td>
 - <font color=333366><b>prev</b></font>
 </td>
-<td>previous chord mc</td>
+<td>previous list of midic mc</td>
 <td>&nbsp;</td>
 </tr>
 <tr>
@@ -110,14 +110,14 @@ P,UL,LI, TD {
 </tr>
 <tr><td colspan=2>
 <br><font color=882222><b>Description:</b></font><p>
-Keeps only the sets (lmidic lists) that are playable for one part:<br>
+Keeps only the sets (lists of midic) that are playable for one part:<br>
 <br>
 range    - (min max) all notes inside this range (instrument or chosen part of the spectrum)<br>
 max-span - maximum distance between lowest and highest note (mc)<br>
-prev     - previous chord (mc), needed for max-leap<br>
+prev     - previous list of midic (mc), needed for max-leap<br>
 max-leap - maximum move of a single voice from prev (mc);<br>
            voices are connected without crossing, from the bottom; when the<br>
-           number of notes differs, voices of the smaller chord may split/merge<br>
+           number of notes differs, voices of the smaller list may split/merge<br>
 <br>
 Empty inputs are ignored. Works also on results of tension-to-lmidic etc.<br>
 </p><br><br></td></tr>

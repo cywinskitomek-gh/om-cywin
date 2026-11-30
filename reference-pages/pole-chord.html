@@ -69,7 +69,7 @@ P,UL,LI, TD {
 <td>
 - <font color=333366><b>n</b></font>
 </td>
-<td>number of notes in the chord</td>
+<td>number of notes</td>
 <td>[default = 5]</td>
 </tr>
 <tr>
@@ -254,13 +254,13 @@ P,UL,LI, TD {
 </tr>
 <tr><td colspan=2>
 <br><font color=882222><b>Description:</b></font><p>
-One chord of a letter: a pole with the weights &lt;pole-weights&gt;, a tension in the window pole +/- &lt;width&gt;<br>
-(uniform distribution), the matrix chord for this tension, and from it &lt;n&gt; notes picked<br>
+One list of midic of a letter: a pole with the weights &lt;pole-weights&gt;, a tension in the window pole +/- &lt;width&gt;<br>
+(uniform distribution), the matrix list of midic for this tension, and from it &lt;n&gt; notes picked<br>
 with register weights (&lt;weights&gt; :normal with &lt;center&gt; and &lt;sigma&gt;, :pascal or a list of weights).<br>
 Other inputs as in letter-tension-poles and set-matrix-lmidic.<br>
 &lt;offset&gt; nil / :uniform = random tension in the window (uniform); :gauss = random, normal distribution<br>
 around the pole (sigma = &lt;offset-sigma&gt; * width); a number -1..1 = position in the window (as in pick-pole-tension).<br>
-Call it in a loop (e.g. omloop, mapcar) to get a sequence of chords.<br>
+Call it in a loop (e.g. omloop, mapcar) to get a sequence of lists of midic.<br>
 </p><br><br></td></tr>
 <td class=center colspan=2>
 <center><font size=-2>Auto doc generation by OpenMusic 8.0 &copy 2026 IRCAM</font></center>

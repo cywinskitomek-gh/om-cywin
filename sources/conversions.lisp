@@ -742,7 +742,7 @@
 
 
 (defmethod! tension-to-lmidic ((tension number) (toler number) (n-harm number) (range list))
-  :doc "Matrix chord (midicents) for a tension: the harmonic field of that tension in the matrix (set-matrix-lmidic with <toler>, <n-harm>, <range>)."
+  :doc "Matrix list of midic for a tension: the harmonic field of that tension in the matrix (set-matrix-lmidic with <toler>, <n-harm>, <range>)."
 
   :initvals '(100 2 3 '(2100 10800))
   :indoc '("tension" "toler" "n-harmonic" "range mc")
@@ -753,7 +753,7 @@
 )
 
 (defmethod! tensions-to-llmidic ((tensions list) (toler number) (n-harm number) (range list))
-  :doc "Matrix chords for a list of tensions (tension-to-lmidic for each)."
+  :doc "Matrix lists of midic for a list of tensions (tension-to-lmidic for each)."
 
   :initvals '('(100 102 107) 2 3 '(2100 10800))
   :indoc '("tensions" "toler" "n-harmonic" "range mc")
@@ -764,7 +764,7 @@
 )
 
 (defmethod! lmidic-to-tension ((lmidic list) (toler number) (n-harm number) (range list))
-  :doc "Tension of a chord: the lowest matrix index whose chord contains all notes of <lmidic>. NIL when the chord does not fit the matrix (outside the range, microtones, floats)."
+  :doc "Tension of a list of midic: the lowest matrix index whose list of midic contains all notes of <lmidic>. NIL when the list does not fit the matrix (outside the range, microtones, floats)."
 
   :initvals '('(6000 6200 6700) 2 3 '(2100 10800))
   :indoc '("lmidic" "toler" "n-harmonic" "range mc")
@@ -781,7 +781,7 @@
 
 
 (defmethod! lmidic-to-all-tensions ((lmidic list) (toler number) (n-harm number) (range list))
-  :doc "All matrix indices (tensions) whose chord contains all notes of <lmidic>."
+  :doc "All matrix indices (tensions) whose list of midic contains all notes of <lmidic>."
 
   :initvals '('(6000 6200 6700) 2 3 '(2100 10800))
   :indoc '("lmidic" "toler" "n-harmonic" "range mc")
@@ -799,10 +799,10 @@
 )
 
 (defmethod! llmidic-to-tensions ((llmidic list) (toler number) (n-harm number) (range list))
-  :doc "Tensions of a list of chords (lmidic-to-tension for each)."
+  :doc "Tensions of several lists of midic (lmidic-to-tension for each)."
 
   :initvals '('((6000 6200 6700) (6200 6400 6900) (6400 6600 7100)) 2 3 '(2100 10800))
-  :indoc '("lmidic list" "toler" "n-harmonic" "range mc")
+  :indoc '("lists of midic" "toler" "n-harmonic" "range mc")
   :icon 9107
 
   (mapcar #'(lambda (x) (lmidic-to-tension x toler n-harm range)) llmidic)
@@ -811,10 +811,10 @@
 
 
 (defmethod! llmidic-to-all-tensions ((llmidic list) (toler number) (n-harm number) (range list))
-  :doc "All tensions of each chord in a list (lmidic-to-all-tensions for each)."
+  :doc "All tensions of each list of midic in a list (lmidic-to-all-tensions for each)."
 
   :initvals '('((6000 6200 6700) (6200 6400 6900) (6400 6600 7100)) 2 3 '(2100 10800))
-  :indoc '("lmidic list" "toler" "n-harmonic" "range mc")
+  :indoc '("lists of midic" "toler" "n-harmonic" "range mc")
   :icon 9107
 
   (mapcar #'(lambda (x) (lmidic-to-all-tensions x toler n-harm range)) llmidic)
@@ -823,7 +823,7 @@
 
 
 (defmethod! lmidic-to-more-lmidic ((lmidic list) (toler number) (n-harm number) (range list))
-  :doc "The full matrix chord of the tension of <lmidic>: the chord completed to its whole harmonic field."
+  :doc "The full matrix list of midic of the tension of <lmidic>: the list completed to its whole harmonic field."
 
   :initvals '('(6000 6200 6700) 2 3 '(2100 10800))
   :indoc '("lmidic" "toler" "n-harmonic" "range mc")
@@ -835,10 +835,10 @@
 
 
 (defmethod! llmidic-to-more-llmidic ((llmidic list) (toler number) (n-harm number) (range list))
-  :doc "The full matrix chords of the tensions of a list of chords (lmidic-to-more-lmidic for each)."
+  :doc "The full matrix lists of midic of the tensions of several lists of midic (lmidic-to-more-lmidic for each)."
 
   :initvals '('((6000 6200 6700) (6200 6400 6900) (6400 6600 7100)) 2 3 '(2100 10800))
-  :indoc '("lmidic list" "toler" "n-harmonic" "range mc")
+  :indoc '("lists of midic" "toler" "n-harmonic" "range mc")
   :icon 9107
 
   (mapcar #'(lambda (x) (lmidic-to-more-lmidic x toler n-harm range)) llmidic)
@@ -864,7 +864,7 @@
   :initvals '(144 '(5500 9300) 2 3 '(2100 10800) 24)
   :indoc '("tension" "group range mc" "toler" "n-harmonics" "range mc" "max notes")
   :icon 9107
-  :doc "Returns all smallest sets of key notes (lmidic) taken from the matrix chord
+  :doc "Returns all smallest sets of key notes (lmidic) taken from the matrix list of midic
 of the given tension and limited to group-range, that keep exactly this tension.
 NIL if the group cannot reach this tension within its range."
 
@@ -991,7 +991,7 @@ combinatorial explosion when extra > 0).")
            "required notes mc" "forbidden notes mc" "extra notes" "max notes")
   :icon 9107
   :doc "Extended version of tension-key-sets.
-Returns sets of key notes (lmidic) taken from the matrix chord of the given
+Returns sets of key notes (lmidic) taken from the matrix list of midic of the given
 tension and limited to group-range, that keep exactly this tension.
 
 required  - notes (mc) that every set must contain
@@ -1160,16 +1160,16 @@ NIL (with a message in the Listener) if no set exists."
 (defmethod! filter-key-sets ((sets list) &optional (range nil) (max-span nil) (prev nil) (max-leap nil))
 
   :initvals '('((6000 6400 6700) (5500 6400 7600)) nil nil nil nil)
-  :indoc '("lmidic list" "range mc" "max span mc" "previous chord mc" "max leap mc")
+  :indoc '("lists of midic" "range mc" "max span mc" "previous list of midic mc" "max leap mc")
   :icon 9107
-  :doc "Keeps only the sets (lmidic lists) that are playable for one part:
+  :doc "Keeps only the sets (lists of midic) that are playable for one part:
 
 range    - (min max) all notes inside this range (instrument or chosen part of the spectrum)
 max-span - maximum distance between lowest and highest note (mc)
-prev     - previous chord (mc), needed for max-leap
+prev     - previous list of midic (mc), needed for max-leap
 max-leap - maximum move of a single voice from prev (mc);
            voices are connected without crossing, from the bottom; when the
-           number of notes differs, voices of the smaller chord may split/merge
+           number of notes differs, voices of the smaller list may split/merge
 
 Empty inputs are ignored. Works also on results of tension-to-lmidic etc."
 
@@ -1190,11 +1190,11 @@ Empty inputs are ignored. Works also on results of tension-to-lmidic etc."
 (defmethod! rank-key-sets ((sets list) &optional (prev nil) (criterion 'voice-leading) (center nil))
 
   :initvals '('((6000 6400 6700) (5500 6400 7600)) nil 'voice-leading nil)
-  :indoc '("lmidic list" "previous chord mc" "criterion" "register center mc")
+  :indoc '("lists of midic" "previous list of midic mc" "criterion" "register center mc")
   :menuins '((2 (("voice-leading" 'voice-leading) ("span" 'span) ("center" 'center))))
   :numouts 2
   :icon 9107
-  :doc "Sorts the sets (lmidic lists) from the best one.
+  :doc "Sorts the sets (lists of midic) from the best one.
 
 criterion:
 voice-leading - smallest total voice movement from prev (then span)
@@ -1203,7 +1203,7 @@ center        - mean pitch closest to center (then voice-leading, span);
                 without center the mean pitch of prev is used
 
 Voices are connected without crossing, from the bottom; when the number
-of notes differs, voices of the smaller chord may split/merge.
+of notes differs, voices of the smaller list may split/merge.
 
 1st output: sorted sets
 2nd output: for each set (total-movement biggest-leap span distance-to-center)
@@ -1266,31 +1266,31 @@ of notes differs, voices of the smaller chord may split/merge.
 (defmethod! voice-leading-path ((lsets list) &key start max-leap)
 
   :initvals '(nil nil nil)
-  :indoc '("list of rows (one per onset), each a list of chords (lmidic)"
-           "chord before the first onset (lmidic) or nil"
+  :indoc '("list of rows (one per onset), each with lists of midic"
+           "list of midic before the first onset or nil"
            "biggest allowed leap of one voice in midicents or nil")
-  :outdoc '("chosen chords, one per onset" "indices of the chosen chords in their rows (from 0)"
-            "for each chord (total-movement biggest-leap) from the previous one")
+  :outdoc '("chosen lists of midic, one per onset" "indices of the chosen lists in their rows (from 0)"
+            "for each list (total-movement biggest-leap) from the previous one")
   :numouts 3
   :icon 9107
-  :doc "Chooses one chord (lmidic) from every row of <lsets> (one row = one onset) so that the
-voice movement between consecutive chords is the smallest over the whole sequence
-(the whole path is optimised at once, not chord after chord).
+  :doc "Chooses one list of midic from every row of <lsets> (one row = one onset) so that the
+voice movement between consecutive lists is the smallest over the whole sequence
+(the whole path is optimised at once, not list after list).
 
 Voice movement is measured as in RANK-KEY-SETS (voice-leading): voices are connected
 without crossing, from the bottom; when the number of notes differs, voices of the
-smaller chord may split/merge.
+smaller list may split/merge.
 
-<start> - chord before the first onset; nil = the first chord is free.
-<max-leap> - biggest allowed leap of one voice (midicents); chords needing a bigger leap
+<start> - list of midic before the first onset; nil = the first list is free.
+<max-leap> - biggest allowed leap of one voice (midicents); lists needing a bigger leap
 are not connected. When no path exists, the Listener says so and the outputs are NIL.
-Empty rows are skipped. A row may also be a single chord.
-At equal total movement the path with the smaller biggest leap wins, then the earlier chord in the row.
+Empty rows are skipped. A row may also be a single list of midic.
+At equal total movement the path with the smaller biggest leap wins, then the earlier list in the row.
 
-1st output: chosen chords, one per row
+1st output: chosen lists of midic, one per row
 2nd output: their indices in the rows (from 0, as for NTH)
-3rd output: for each chord (total-movement biggest-leap) from the previous chord
-            (for the first chord: from <start>, NIL without <start>)"
+3rd output: for each list (total-movement biggest-leap) from the previous list
+            (for the first list: from <start>, NIL without <start>)"
 
   (let* ((rows (mapcar #'(lambda (r) (coerce (%key-sets-lists r) 'vector))
                        (remove nil lsets)))
@@ -1480,18 +1480,18 @@ Velocity is computed in decibels: the loudest component in the whole sound = 127
   :initvals '(nil 125 (2100 10800))
   :indoc '("sound (or om-sound-data)" "window length in ms" "midicent range (from to)")
   :outdoc '("list of (lmidic onset ldur lvel tension)")
-  :doc "Turns a sound into chords with tension.
+  :doc "Turns a sound into lists of midic with tension.
 Combines GOERTZEL-SONOGRAM (<win-ms>, <range>, <step>, <channel>: nil = mean of the channels), SONOGRAM->CHORD-SEQ (<range-db>, <min-vel>, <dur>)
 and LMIDIC-TO-TENSION (<toler>, <n-harm>, <matrix-range>).
-Returns a list of lists, one per chord (a window with at least one note):
+Returns a list of lists, one per window with at least one note:
   (lmidic onset ldur lvel tension)
-  lmidic - midicents of the chord, onset - start in ms, ldur - note lengths in ms,
+  lmidic - list of midic of the window, onset - start in ms, ldur - note lengths in ms,
   lvel - note velocities (the loudest component of the whole sound = 127),
-  tension - the lowest tension of the chord in the matrix (nil when the chord does not fit the matrix,
+  tension - the lowest tension of the list of midic in the matrix (nil when it does not fit the matrix,
   e.g. notes outside <matrix-range> or quarter tones with <step> 50).
 Tension is always relative to the piano matrix (2100 10800), also when <range> is narrower.
 For real recordings raise <min-vel> (e.g. 64 = -20 dB), because weak components and Goertzel
-leakage give dense chords with very high tension."
+leakage give dense lists of midic with very high tension."
   (multiple-value-bind (grid midics times)
       (goertzel-sonogram snd win-ms range :step step :channel channel)
     (multiple-value-bind (chords onsets vels)

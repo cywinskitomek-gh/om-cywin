@@ -753,7 +753,7 @@
 )
 
 (defmethod! set-matrix-lmidic ((toler number) (n-harm number) (range list))
-  :doc "The tension matrix: for each tension 0, 1, 2 ... the chord (midicents) of the skeleton of octaves and twelfths (12a + 19b semitones) anchored lower and lower, cut to <range>. <toler> - tolerance in cents for harmonics, <n-harm> - number of harmonics (default 2, 3, piano 2100..10800)."
+  :doc "The tension matrix: for each tension 0, 1, 2 ... the list of midic of the skeleton of octaves and twelfths (12a + 19b semitones) anchored lower and lower, cut to <range>. <toler> - tolerance in cents for harmonics, <n-harm> - number of harmonics (default 2, 3, piano 2100..10800)."
             
             :initvals '(2 3 '(2100 10800))
             :indoc '("toler"  "n-harmonics" "range mc")

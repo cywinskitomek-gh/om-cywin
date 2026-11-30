@@ -60,7 +60,7 @@ P,UL,LI, TD {
 <td>
 - <font color=333366><b>lsets</b></font>
 </td>
-<td>list of rows (one per onset), each a list of chords (lmidic)</td>
+<td>list of rows (one per onset), each with lists of midic</td>
 <td>&nbsp;</td>
 </tr>
 <tr>
@@ -75,7 +75,7 @@ P,UL,LI, TD {
 <td>
 - <font color=333366><b>start</b></font>
 </td>
-<td>chord before the first onset (lmidic) or nil</td>
+<td>list of midic before the first onset or nil</td>
 <td>&nbsp;</td>
 </tr>
 <tr>
@@ -92,24 +92,24 @@ P,UL,LI, TD {
 </tr>
 <tr><td colspan=2>
 <br><font color=882222><b>Description:</b></font><p>
-Chooses one chord (lmidic) from every row of &lt;lsets&gt; (one row = one onset) so that the<br>
-voice movement between consecutive chords is the smallest over the whole sequence<br>
-(the whole path is optimised at once, not chord after chord).<br>
+Chooses one list of midic from every row of &lt;lsets&gt; (one row = one onset) so that the<br>
+voice movement between consecutive lists is the smallest over the whole sequence<br>
+(the whole path is optimised at once, not list after list).<br>
 <br>
 Voice movement is measured as in RANK-KEY-SETS (voice-leading): voices are connected<br>
 without crossing, from the bottom; when the number of notes differs, voices of the<br>
-smaller chord may split/merge.<br>
+smaller list may split/merge.<br>
 <br>
-&lt;start&gt; - chord before the first onset; nil = the first chord is free.<br>
-&lt;max-leap&gt; - biggest allowed leap of one voice (midicents); chords needing a bigger leap<br>
+&lt;start&gt; - list of midic before the first onset; nil = the first list is free.<br>
+&lt;max-leap&gt; - biggest allowed leap of one voice (midicents); lists needing a bigger leap<br>
 are not connected. When no path exists, the Listener says so and the outputs are NIL.<br>
-Empty rows are skipped. A row may also be a single chord.<br>
-At equal total movement the path with the smaller biggest leap wins, then the earlier chord in the row.<br>
+Empty rows are skipped. A row may also be a single list of midic.<br>
+At equal total movement the path with the smaller biggest leap wins, then the earlier list in the row.<br>
 <br>
-1st output: chosen chords, one per row<br>
+1st output: chosen lists of midic, one per row<br>
 2nd output: their indices in the rows (from 0, as for NTH)<br>
-3rd output: for each chord (total-movement biggest-leap) from the previous chord<br>
-            (for the first chord: from &lt;start&gt;, NIL without &lt;start&gt;)<br>
+3rd output: for each list (total-movement biggest-leap) from the previous list<br>
+            (for the first list: from &lt;start&gt;, NIL without &lt;start&gt;)<br>
 </p><br><br></td></tr>
 <td class=center colspan=2>
 <center><font size=-2>Auto doc generation by OpenMusic 8.0 &copy 2026 IRCAM</font></center>

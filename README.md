@@ -20,7 +20,7 @@ Listed in the official [OpenMusic Libraries](https://openmusic-project.github.io
 | PROBABILITY / SERIES / CONSTANTS | weighted random choice, Pascal's triangle, series, phi and tempered ratios |
 | CHARTS | PIE-CHART and RADAR-CHART classes with SVG export |
 | COLOR-LUTS / ALFABET-LUTS / LUT-VIEW / PICTURES | .cube colour LUTs (HLG), LUT preview, 16-bit HDR PNG |
-| CONVERSIONS / TENSION-SPIRAL | tension matrix, chord ↔ tension, sound → chords, chord-seq → sound, tension wheel |
+| CONVERSIONS / TENSION-SPIRAL | tension matrix, list of midic ↔ tension, sound → chord-seq and tensions, chord-seq → sound, tension wheel |
 | FILES / UTILS | helpers |
 
 Every box has an English description; the reference pages are in `reference-pages/index.html`
@@ -34,11 +34,11 @@ The icons (`resources/icon/9100–9122`, without 9115) are the library's own set
 ## Tension in short
 
 The tempered fifth is about 1.955 cents narrower than a pure fifth. Only octaves sound pure; every
-twelfth adds that small deviation. A chord built from more twelfths is more detuned and gets a higher
+twelfth adds that small deviation. A list of midic built from more twelfths is more detuned and gets a higher
 **tension**. The library builds a matrix of harmonic fields (tension 0 … 285 for the piano range) and
 lets you go both ways:
 
-- chord → tension (`lmidic-to-tension`, `sound->tensions`),
+- list of midic → tension (`lmidic-to-tension`, `sound->tensions`),
 - tension → notes (`tension-to-lmidic`, `pole-chord`, `pole-chord-seq`, `tension-key-sets`).
 
 The model is used, among others, in the author's cycle *Alfabet Toruński*

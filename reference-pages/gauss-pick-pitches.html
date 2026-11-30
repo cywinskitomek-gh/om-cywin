@@ -60,7 +60,7 @@ P,UL,LI, TD {
 <td>
 - <font color=333366><b>lmidic</b></font>
 </td>
-<td>notes (midicents), e.g. a chord from the matrix</td>
+<td>notes (midicents), e.g. a list of midic from the matrix</td>
 <td>[default = (4800 5500 6000 6200 6700 7100 7600)]</td>
 </tr>
 <tr>
@@ -122,12 +122,12 @@ P,UL,LI, TD {
 Picks &lt;n&gt; different notes from &lt;lmidic&gt;, at random, weighted by register.<br>
 &lt;weights&gt; :normal (default) - normal distribution around &lt;center&gt; (midicents) with standard deviation<br>
           &lt;sigma&gt; (midicents; 1200 = an octave),<br>
-          :pascal - a row of Pascal's triangle over the consecutive notes (peak in the middle of the chord),<br>
+          :pascal - a row of Pascal's triangle over the consecutive notes (peak in the middle of the list),<br>
           a list of numbers - own weights for the consecutive notes (from the lowest).<br>
 &lt;band&gt; - band of allowed notes: center +/- band*sigma (1 = +/- sigma, 2 = +/- 2 sigma);<br>
-          nil = no band (the whole chord).<br>
+          nil = no band (the whole list).<br>
           Notes outside the band are dropped (not transposed by octaves - that would change the tension),<br>
-          so the chord may have fewer than n notes.<br>
+          so the result may have fewer than n notes.<br>
 When no note lies in the band, one remains - the one closest to center.<br>
 Returns the chosen notes in ascending order. n &gt;= number of notes = all.<br>
 </p><br><br></td></tr>

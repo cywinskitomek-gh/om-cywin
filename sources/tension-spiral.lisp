@@ -225,16 +225,16 @@ Returns two lists: notes in ascending order and their weights. Empty band - the 
                                 (band 1))
   :icon 9106
   :initvals '((4800 5500 6000 6200 6700 7100 7600) 3)
-  :indoc '("notes (midicents), e.g. a chord from the matrix" "how many notes to pick")
+  :indoc '("notes (midicents), e.g. a list of midic from the matrix" "how many notes to pick")
   :doc "Picks <n> different notes from <lmidic>, at random, weighted by register.
 <weights> :normal (default) - normal distribution around <center> (midicents) with standard deviation
           <sigma> (midicents; 1200 = an octave),
-          :pascal - a row of Pascal's triangle over the consecutive notes (peak in the middle of the chord),
+          :pascal - a row of Pascal's triangle over the consecutive notes (peak in the middle of the list),
           a list of numbers - own weights for the consecutive notes (from the lowest).
 <band> - band of allowed notes: center +/- band*sigma (1 = +/- sigma, 2 = +/- 2 sigma);
-          nil = no band (the whole chord).
+          nil = no band (the whole list).
           Notes outside the band are dropped (not transposed by octaves - that would change the tension),
-          so the chord may have fewer than n notes.
+          so the result may have fewer than n notes.
 When no note lies in the band, one remains - the one closest to center.
 Returns the chosen notes in ascending order. n >= number of notes = all."
   (let* ((pitches (sort (remove-duplicates (copy-list lmidic) :test #'=) #'<))
@@ -291,15 +291,15 @@ The result is clipped to <tmin>..<tmax> (piano matrix: 0..285)."
   :icon 9106
   :numouts 4
   :initvals '("A" 5)
-  :indoc '("letter" "number of notes in the chord")
-  :outdoc '("chord (midicents)" "tension" "pole number (1 or 2)" "offset from the pole")
-  :doc "One chord of a letter: a pole with the weights <pole-weights>, a tension in the window pole +/- <width>
-(uniform distribution), the matrix chord for this tension, and from it <n> notes picked
+  :indoc '("letter" "number of notes")
+  :outdoc '("list of midic" "tension" "pole number (1 or 2)" "offset from the pole")
+  :doc "One list of midic of a letter: a pole with the weights <pole-weights>, a tension in the window pole +/- <width>
+(uniform distribution), the matrix list of midic for this tension, and from it <n> notes picked
 with register weights (<weights> :normal with <center> and <sigma>, :pascal or a list of weights).
 Other inputs as in letter-tension-poles and set-matrix-lmidic.
 <offset> nil / :uniform = random tension in the window (uniform); :gauss = random, normal distribution
 around the pole (sigma = <offset-sigma> * width); a number -1..1 = position in the window (as in pick-pole-tension).
-Call it in a loop (e.g. omloop, mapcar) to get a sequence of chords."
+Call it in a loop (e.g. omloop, mapcar) to get a sequence of lists of midic."
   (let ((poles (letter-tension-poles letter :lo lo :hi hi :direction direction :model model
                                             :needle needle :turn turn :align-hue align-hue
                                             :toler toler :n-harm n-harm :range range :shift shift)))
@@ -351,7 +351,7 @@ Call it in a loop (e.g. omloop, mapcar) to get a sequence of chords."
   :indoc '("letter" "number of chords")
   :outdoc '("chord-seq" "bpc-lib: center, band center +/- band*sigma, notes" "chord parameters"
             "BPFs after reduction: (pole-weight center sigma n offset)" "band limits of the whole run (from to)"
-            "chord-seq of the full matrix chords for the drawn tensions")
+            "chord-seq of the full matrix lists of midic for the drawn tensions")
   :doc "A sequence of <n-chords> chords of a letter (like pole-chord in a loop), every <dur> ms.
 Each of the parameters <n> <center> <sigma> <pole-weight> <width> <offset> can be:
 a number (constant), a list (one per chord, the last value repeated)
@@ -371,7 +371,7 @@ Output 3: a list (center sigma n notes-in-chord (band from to) (ambitus from to)
 for every chord (n - requested, notes-in-chord - actual, may be fewer because of the band <band>;
 band - center +/- band*sigma, nil when band = nil; ambitus - the actual extreme notes of the chord;
 offset - tension minus pole, in steps).
-Output 6 (optional): chord-seq of the full matrix chords (the whole <range>, without note selection
+Output 6 (optional): chord-seq of the full matrix lists of midic (the whole <range>, without note selection
 and without band) for the same drawn tensions, in the same rhythm.
 Output 5 (optional): band limits of the whole run (from to) in midicents - the lowest
 value of center - band*sigma and the highest center + band*sigma; for preview in CHORD.
