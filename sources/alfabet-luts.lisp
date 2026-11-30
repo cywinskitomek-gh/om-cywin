@@ -259,6 +259,6 @@ Other parameters as in ALFABET-GRADE. Returns the list of created files."
           (multiple-value-bind (nr ng nb) (alfabet-grade (float r 1d0) (float g 1d0)
                                                          (float b 1d0) k)
             (setf worst (max worst (abs (- nr er)) (abs (- ng eg)) (abs (- nb eb))))))))
-    (om-print (format nil "alfabet-lut-test: najwieksza roznica od wzorca ~,7f -> ~a"
-                      worst (if (< worst 1d-5) "OK" "BLAD")))
+    (om-print (format nil "alfabet-lut-test: max difference from reference ~,7f -> ~a"
+                      worst (if (< worst 1d-5) "OK" "ERROR")))
     (< worst 1d-5)))

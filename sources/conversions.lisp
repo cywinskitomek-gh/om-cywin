@@ -1392,7 +1392,7 @@ One message 'no path' is expected (check: max-leap 600)."
       (unless (and (equal idx '(4 0 5 4 0 0 1 0 0 0 0 0)) (= (length chords) 12))
         (push "empty row skipped" failed)))
     (if failed
-        (om-print (format nil "voice-leading-path-test: BLAD w: ~{~A~^, ~}" (reverse failed)))
+        (om-print (format nil "voice-leading-path-test: ERROR in: ~{~A~^, ~}" (reverse failed)))
       (om-print "voice-leading-path-test: OK"))
     (null failed))
 )
@@ -1458,7 +1458,7 @@ Velocity is computed in decibels: the loudest component in the whole sound = 127
                    (equal onsets '(0 250))
                    (equal vels '((127 95) (127)))
                    (= (sonogram-vel 0.1 1.0 50) 76))))
-      (om-print (format nil "sonogram->chord-seq-test: ~a" (if ok "OK" "BLAD")))
+      (om-print (format nil "sonogram->chord-seq-test: ~a" (if ok "OK" "ERROR")))
       ok)))
 
 ;===========================================
@@ -1515,17 +1515,17 @@ consistent with lmidic-to-tension."
          (res (sound->tensions snd 125 '(5000 8000) :min-vel 100))
          (ref (lmidic-to-tension '(6000 6700) 2 3 '(2100 10800)))
          (checks
-           (list (list "liczba akordow" (= (length res) 8))
-                 (list "akordy" (every #'(lambda (r) (equal (first r) '(6000 6700))) res))
-                 (list "onsety" (equal (mapcar #'second res) '(0 125 250 375 500 625 750 875)))
-                 (list "dlugosci" (every #'(lambda (r) (equal (third r) '(125 125))) res))
+           (list (list "number of chords" (= (length res) 8))
+                 (list "chords" (every #'(lambda (r) (equal (first r) '(6000 6700))) res))
+                 (list "onsets" (equal (mapcar #'second res) '(0 125 250 375 500 625 750 875)))
+                 (list "durations" (every #'(lambda (r) (equal (third r) '(125 125))) res))
                  (list "velocity" (every #'(lambda (r) (every #'(lambda (v) (>= v 120)) (fourth r))) res))
                  (list "tension" (and ref (every #'(lambda (r) (eql (fifth r) ref)) res)))
-                 (list "brak tension" (null (sound-chord-tension '(6050) (spiral-matrix 2 3 '(2100 10800)))))))
+                 (list "no tension" (null (sound-chord-tension '(6050) (spiral-matrix 2 3 '(2100 10800)))))))
          (bad (loop for c in checks unless (second c) collect (first c))))
-    (om-print (format nil "sound->tensions-test: tension kwinty C3-G3 = ~a" ref))
+    (om-print (format nil "sound->tensions-test: tension of the fifth C3-G3 = ~a" ref))
     (om-print (if bad
-                  (format nil "sound->tensions-test: BLAD w: ~{~a~^, ~}" bad)
+                  (format nil "sound->tensions-test: ERROR in: ~{~a~^, ~}" bad)
                   "sound->tensions-test: OK"))
     (null bad)))
 
@@ -1559,18 +1559,18 @@ Each window of <win-ms> ms is one chord of the midicents of <range> every <step>
          (ref (sound->tensions snd 125 '(5000 8000) :min-vel 100))
          (lm (lmidic res))
          (checks
-           (list (list "liczba akordow" (= (length lm) 8))
-                 (list "akordy" (every #'(lambda (c) (equal c '(6000 6700))) lm))
-                 (list "onsety" (equal (first-n (lonset res) 8)   ; chord-seq dopisuje czas konca
+           (list (list "number of chords" (= (length lm) 8))
+                 (list "chords" (every #'(lambda (c) (equal c '(6000 6700))) lm))
+                 (list "onsets" (equal (first-n (lonset res) 8)   ; chord-seq dopisuje czas konca
                                        '(0 125 250 375 500 625 750 875)))
-                 (list "dlugosci" (every #'(lambda (d) (equal d '(125 125))) (ldur res)))
-                 (list "kanal" (every #'(lambda (ch) (equal ch '(2 2))) (lchan res)))
-                 (list "zgodnosc z sound->tensions"
+                 (list "durations" (every #'(lambda (d) (equal d '(125 125))) (ldur res)))
+                 (list "channel" (every #'(lambda (ch) (equal ch '(2 2))) (lchan res)))
+                 (list "agreement with sound->tensions"
                        (and (equal lm (mapcar #'first ref))
                             (equal (lvel res) (mapcar #'fourth ref))))))
          (bad (loop for c in checks unless (second c) collect (first c))))
     (om-print (if bad
-                  (format nil "sound->chord-seq-test: BLAD w: ~{~a~^, ~}" bad)
+                  (format nil "sound->chord-seq-test: ERROR in: ~{~a~^, ~}" bad)
                   "sound->chord-seq-test: OK"))
     (null bad)))
 
@@ -1716,7 +1716,7 @@ Note: for long sequences use the compiled library."
         (if path
             ;; zapis i zwrot obiektu SOUND z pliku - pudelko SOUND nie pyta wtedy o plik
             (let ((file (save-sound snd path)))
-              (om-print (format nil "chseq-to-sound: zapisano ~A" (namestring path)))
+              (om-print (format nil "chseq-to-sound: saved ~A" (namestring path)))
               (if file (load-sound-file file) snd))
             snd)))))
 
@@ -1731,16 +1731,16 @@ Note: for long sequences use the compiled library."
          (h2 (goertzel-amp-from-references-snddata s3 9600 14399 880))
          (h3 (goertzel-amp-from-references-snddata s3 9600 14399 1320))
          (s4 (chseq-to-sound cs :release 80))
-         (checks (list (list "amplituda sinusa" (< (abs (- a1 0.8d0)) 1d-3))
-                       (list "alikwoty" (and (< (abs (- (/ h2 h1) 0.5d0)) 1d-3)
+         (checks (list (list "sine amplitude" (< (abs (- a1 0.8d0)) 1d-3))
+                       (list "overtones" (and (< (abs (- (/ h2 h1) 0.5d0)) 1d-3)
                                              (< (abs (- (/ h3 h1) 0.25d0)) 1d-3)))
-                       (list "dlugosc" (= (size s4) 51840))
+                       (list "duration" (= (size s4) 51840))
                        (list "velocity" (and (= (chseq-vel->amp 127 40) 1d0)
                                              (< (abs (- (chseq-vel->amp 63.5 40) 0.1d0)) 1d-9)
                                              (= (chseq-vel->amp 0 40) 0d0)))))
          (bad (loop for c in checks unless (second c) collect (first c))))
     (om-print (if bad
-                  (format nil "chseq-to-sound-test: BLAD w: ~{~a~^, ~}" bad)
+                  (format nil "chseq-to-sound-test: ERROR in: ~{~a~^, ~}" bad)
                   "chseq-to-sound-test: OK"))
     (null bad)))
 
@@ -1753,7 +1753,7 @@ Note: for long sequences use the compiled library."
          (t0 (get-internal-real-time))
          (snd (chseq-to-sound cs))
          (sec (/ (- (get-internal-real-time) t0) internal-time-units-per-second 1.0)))
-    (om-print (format nil "chseq-to-sound-speed-test: ~,3f s, ~d probek, render skompilowany: ~a"
+    (om-print (format nil "chseq-to-sound-speed-test: ~,3f s, ~d samples, render compiled: ~a"
                       sec (size snd) (compiled-function-p #'chseq-render-note)))
     sec))
 

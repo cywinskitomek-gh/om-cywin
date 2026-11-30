@@ -1820,7 +1820,7 @@ One warning about a pitch that got NIL is expected (check: too few pitches)."
       (unless (and others-ok (= (+ n-low n-high) 200) (> n-low 50) (> n-high 50))
         (push "random" failed)))
     (if failed
-        (om-print (format nil "lnotes-find-closest-test: BLAD w: ~{~A~^, ~}" (reverse failed)))
+        (om-print (format nil "lnotes-find-closest-test: ERROR in: ~{~A~^, ~}" (reverse failed)))
       (om-print "lnotes-find-closest-test: OK"))
     (null failed))
 )

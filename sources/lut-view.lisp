@@ -49,15 +49,15 @@
                             (setf (aref data k) (float (read s) 1d0))
                             (incf k))))))))
     (unless size
-      (error "~a: brak LUT_3D_SIZE (to nie jest LUT 3D?)" path))
+      (error "~a: no LUT_3D_SIZE (not a 3D LUT?)" path))
     (unless (= k (length data))
-      (om-print (format nil "uwaga: ~a - wczytano ~d z ~d wartosci" path k (length data))))
+      (om-print (format nil "warning: ~a - read ~d of ~d values" path k (length data))))
     (make-lut3d :size size :data data)))
 
 (defun load-lut3d (path)   ; ukryj
   "Like READ-LUT3D, but caches loaded files (reloads when the file changes)."
   (unless (probe-file path)
-    (error "Nie ma pliku ~a" path))
+    (error "File not found: ~a" path))
   (let* ((p (namestring (truename path)))
          (date (file-write-date p))
          (hit (gethash p *lut3d-cache*)))
@@ -187,13 +187,13 @@ a label stands on the axis closest to the given hue."
           shifts (nreverse shifts) vals (nreverse vals))
     (values (make-instance 'radar-chart :radar-values sats
                            :radar-labels labs :radar-max 1 :radar-ref sat
-                           :radar-title "nasycenie")
+                           :radar-title "saturation")
             (make-instance 'radar-chart :radar-values shifts
                            :radar-labels (copy-list labs) :radar-max 360 :radar-ref 180
-                           :radar-title "przesuniecie barwy")
+                           :radar-title "hue shift")
             (make-instance 'radar-chart :radar-values vals
                            :radar-labels (copy-list labs) :radar-max 1 :radar-ref val
-                           :radar-title "jasnosc"))))
+                           :radar-title "value (V)"))))
 
 ;;; --------------------------- paleta ----------------------------------------
 
@@ -607,11 +607,11 @@ the filter 0..4 with the smallest sum of |residuals| and returns a new vector in
          (f (png-filter-rows raw 4 3 6))
          (checks (list (list "deflate 1" (and (= (length z1) 333) (= (png-crc z1) 4273777697)))
                        (list "deflate 2" (and (= (length z2) 1010) (= (png-crc z2) 1737823189)))
-                       (list "filtry" (and (= (length f) 75) (= (png-crc f) 273756499)
+                       (list "filters" (and (= (length f) 75) (= (png-crc f) 273756499)
                                            (equal (list (aref f 0) (aref f 25) (aref f 50)) '(0 2 2))))))
          (bad (loop for c in checks unless (second c) collect (first c))))
     (om-print (if bad
-                  (format nil "png-deflate-test: BLAD w: ~{~a~^, ~}" bad)
+                  (format nil "png-deflate-test: ERROR in: ~{~a~^, ~}" bad)
                   "png-deflate-test: OK"))
     (null bad)))
 
@@ -634,7 +634,7 @@ The alpha channel is ignored. Returns the file path."
          (k 0)
          (hlg (string-equal (string transfer) "HLG")))
     (unless (every #'(lambda (row) (= (length row) w)) pixels)
-      (error "save-hdr-png: wiersze maja rozna dlugosc"))
+      (error "save-hdr-png: rows have different lengths"))
     (dolist (row pixels)
       (setf (aref raw k) 0)                       ; filtr wiersza: brak
       (incf k)
@@ -654,7 +654,7 @@ The alpha channel is ignored. Returns the file path."
         (png-write-chunk out "cICP" (png-bytes '(9 18 0 1))))
       (png-write-chunk out "IDAT" (if compress (png-zlib-deflate (png-filter-rows raw w h 6)) (png-zlib-stored raw)))
       (png-write-chunk out "IEND" (png-bytes '())))
-    (om-print (format nil "zapisano ~a (~dx~d, 16 bit~a)" path w h (if hlg ", Rec.2020 HLG" "")))
+    (om-print (format nil "saved ~a (~dx~d, 16 bit~a)" path w h (if hlg ", Rec.2020 HLG" "")))
     path))
 
 ;;; --------------------------- test ------------------------------------------
@@ -745,6 +745,6 @@ The alpha channel is ignored. Returns the file path."
         ;; 8 + IHDR 25 + cICP 16 + IDAT (12 + 2 + 5 + 10*181 + 4) + IEND 12
         (unless (= n (+ 8 25 16 (+ 12 2 5 1810 4) 12))
           (setf worst 1d0))))
-    (om-print (format nil "lut-view-test: najwieksza roznica ~,7f -> ~a"
-                      worst (if (< worst 1d-4) "OK" "BLAD")))
+    (om-print (format nil "lut-view-test: max difference ~,7f -> ~a"
+                      worst (if (< worst 1d-4) "OK" "ERROR")))
     worst))

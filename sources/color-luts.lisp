@@ -207,6 +207,6 @@ transfer (:hlg / :sdr) size title. Returns the file path."
             (multiple-value-bind (nr ng nb)
                 (apply #'color-grade (float r 1d0) (float g 1d0) (float b 1d0) poles keys)
               (setf worst (max worst (abs (- nr er)) (abs (- ng eg)) (abs (- nb eb)))))))))
-    (om-print (format nil "Najwieksza roznica od wzorca: ~,7f -> ~a"
-                      worst (if (< worst 1d-5) "OK" "BLAD - prosze przyslac ten wynik")))
+    (om-print (format nil "Max difference from reference: ~,7f -> ~a"
+                      worst (if (< worst 1d-5) "OK" "ERROR - please report this result")))
     (< worst 1d-5)))

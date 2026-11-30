@@ -173,11 +173,11 @@ Time and pitch must match (4 windows of 125 ms), channels separately and the mea
         (let* ((l (amps 0)) (r (amps 1)) (m (amps nil))
                (near (lambda (a b) (< (abs (- a b)) 1d-3)))
                (checks
-                 (list (list "liczba okienek" (= (length (first m)) 4))
-                       (list "onsety" (equal (mapcar #'round (third m)) '(0 125 250 375)))
-                       (list "lewy" (every #'(lambda (fr) (and (< (first fr) 1d-3) (funcall near (second fr) 0.75d0))) (first l)))
-                       (list "prawy" (every #'(lambda (fr) (and (funcall near (first fr) 0.5d0) (< (second fr) 1d-3))) (first r)))
-                       (list "srednia" (every #'(lambda (fr) (and (funcall near (first fr) 0.25d0) (funcall near (second fr) 0.375d0))) (first m)))
+                 (list (list "number of windows" (= (length (first m)) 4))
+                       (list "onsets" (equal (mapcar #'round (third m)) '(0 125 250 375)))
+                       (list "left" (every #'(lambda (fr) (and (< (first fr) 1d-3) (funcall near (second fr) 0.75d0))) (first l)))
+                       (list "right" (every #'(lambda (fr) (and (funcall near (first fr) 0.5d0) (< (second fr) 1d-3))) (first r)))
+                       (list "mean" (every #'(lambda (fr) (and (funcall near (first fr) 0.25d0) (funcall near (second fr) 0.375d0))) (first m)))
                        (list "goertzel-amp-from-references-snddata"
                              (and (funcall near (goertzel-amp-from-references-snddata snd 0 5999 880) 0.375d0)
                                   (funcall near (goertzel-amp-from-references-snddata snd 0 5999 880 0) 0.75d0)
@@ -193,7 +193,7 @@ Time and pitch must match (4 windows of 125 ms), channels separately and the mea
                                                                 2)))))))
                (bad (loop for c in checks unless (second c) collect (first c))))
           (om-print (if bad
-                        (format nil "goertzel-stereo-test: BLAD w: ~{~a~^, ~}" bad)
+                        (format nil "goertzel-stereo-test: ERROR in: ~{~a~^, ~}" bad)
                         "goertzel-stereo-test: OK"))
           (null bad))))))
 
@@ -219,12 +219,12 @@ Time and pitch must match (4 windows of 125 ms), channels separately and the mea
          (amax (reduce #'max (mapcar #'(lambda (fr) (reduce #'max fr)) old)))
          (worst (loop for a in grid for b in old
                       maximize (loop for x in a for y in b maximize (abs (- x y))))))
-    (om-print (format nil "goertzel-sonogram-test: nowy ~,3f s, stary ~,3f s, najwieksza roznica ~,2e (wzgl. maks. ~,2e)"
+    (om-print (format nil "goertzel-sonogram-test: new ~,3f s, old ~,3f s, max difference ~,2e (relative to max. ~,2e)"
                       (/ (- t1 t0) internal-time-units-per-second)
                       (/ (- t2 t1) internal-time-units-per-second)
                       worst (/ worst amax)))
     (let ((ok (and (= (length grid) (length old)) (< (/ worst amax) 1d-4))))
-      (om-print (format nil "goertzel-sonogram-test: ~a" (if ok "OK" "BLAD")))
+      (om-print (format nil "goertzel-sonogram-test: ~a" (if ok "OK" "ERROR")))
       ok)))
 
 ;===========================================
@@ -296,6 +296,6 @@ Time and pitch must match (4 windows of 125 ms), channels separately and the mea
         ;; sasiednie polcienie: ok. 0.02 i 0.035
         (unless (and (< (first frame) 0.05) (< (third frame) 0.05))
           (setf worst 1d0))))
-    (om-print (format nil "goertzel-test: najwieksza roznica wzgledna ~,8f -> ~a"
-                      worst (if (< worst 1d-5) "OK" "BLAD")))
+    (om-print (format nil "goertzel-test: max relative difference ~,8f -> ~a"
+                      worst (if (< worst 1d-5) "OK" "ERROR")))
     worst))

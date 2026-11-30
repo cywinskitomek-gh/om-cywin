@@ -134,7 +134,7 @@ Skipped values (non-numbers, <= 0) give 0."
   (om-add-subviews self
     (setf (pie-handles-box self)
           (om-make-dialog-item 'om-check-box (om-make-point 15 (- (h self) 24)) (om-make-point 200 16)
-                               "Kropki na granicach"
+                               "Dots on boundaries"
                                :di-action (om-dialog-item-act item
                                             (setf (pie-show-handles self) (om-checked-p item))
                                             (om-invalidate-view self))
@@ -340,12 +340,12 @@ The sum of both slices and the other values do not change."
 Returns the path of the saved file or nil.
 The same is available in the editor: File > Export > SVG."
   (let ((pathname (or path (om-choose-new-file-dialog :directory (def-save-directory)
-                                                      :prompt "Nowy plik SVG"
+                                                      :prompt "New SVG file"
                                                       :types '("SVG Files" "*.svg")))))
     (when pathname
       (with-open-file (s pathname :direction :output :if-exists :supersede :external-format :utf-8)
         (write-string (pie-svg-string self size show-legend dots font-family font-size) s))
-      (om-print (format nil "pie->svg: zapisano ~A" (namestring pathname)))
+      (om-print (format nil "pie->svg: saved ~A" (namestring pathname)))
       pathname)))
 
 (defmethod get-menubar ((self pie-chart-editor))
@@ -368,19 +368,19 @@ The same is available in the editor: File > Export > SVG."
            (s (pie-slices p))
            (checks
             (list
-             (list "liczba wycinkow" (= (length s) 3))
-             (list "indeksy" (equal (mapcar #'first s) '(0 1 2)))
-             (list "udzialy" (near (mapcar #'third s) '(0.25d0 0.25d0 0.5d0) 1d-9))
-             (list "katy poczatku" (near (mapcar #'fourth s) '(0d0 90d0 180d0) 1d-9))
-             (list "katy wycinkow" (near (mapcar #'fifth s) '(90d0 90d0 180d0) 1d-9))
-             (list "etykiety" (equal (mapcar #'sixth s) '("a" "b" "c")))
-             (list "procenty" (near (pie-percentages p) '(25d0 25d0 50d0 0d0 0d0) 1d-9))
-             (list "pusty wykres" (null (pie-slices (make-instance 'pie-chart :pie-values '(0 -1)))))
-             (list "kat myszy" (near (list (pie-point-angle 0 0 0 -10) (pie-point-angle 0 0 10 0)
+             (list "number of slices" (= (length s) 3))
+             (list "indices" (equal (mapcar #'first s) '(0 1 2)))
+             (list "shares" (near (mapcar #'third s) '(0.25d0 0.25d0 0.5d0) 1d-9))
+             (list "start angles" (near (mapcar #'fourth s) '(0d0 90d0 180d0) 1d-9))
+             (list "slice angles" (near (mapcar #'fifth s) '(90d0 90d0 180d0) 1d-9))
+             (list "labels" (equal (mapcar #'sixth s) '("a" "b" "c")))
+             (list "percentages" (near (pie-percentages p) '(25d0 25d0 50d0 0d0 0d0) 1d-9))
+             (list "empty chart" (null (pie-slices (make-instance 'pie-chart :pie-values '(0 -1)))))
+             (list "mouse angle" (near (list (pie-point-angle 0 0 0 -10) (pie-point-angle 0 0 10 0)
                                            (pie-point-angle 0 0 0 10) (pie-point-angle 0 0 -10 0))
                                      '(0 90 180 270) 1d-6))
-             (list "podzial 8" (near (multiple-value-list (pie-split-pair 8 0.25)) '(2 6) 1e-5))
-             (list "podzial 5" (near (multiple-value-list (pie-split-pair 5 0.49)) '(2.45 2.55) 1e-5))
+             (list "split 8" (near (multiple-value-list (pie-split-pair 8 0.25)) '(2 6) 1e-5))
+             (list "split 5" (near (multiple-value-list (pie-split-pair 5 0.49)) '(2.45 2.55) 1e-5))
              (list "svg"
                    (let* ((q (make-instance 'pie-chart :pie-values (list 1 1 2) :pie-labels (list "a<b" nil nil)))
                           (txt (pie-svg-string q 200 nil nil))
@@ -394,14 +394,14 @@ The same is available in the editor: File > Export > SVG."
                           (= 2 (count-subseq "<circle" txt2))
                           (= 1 (count-subseq "<circle" one))
                           (= 0 (count-subseq "<path" one)))))
-             (list "przeciaganie"
+             (list "dragging"
                    (let ((q (make-instance 'pie-chart :pie-values (list 1 1 2))))
                      ;; granica 1 (miedzy 1. a 2. wycinkiem, teraz 90 st.) na 45 st.
                      (pie-drag-boundary q 1 45d0)
                      (near (pie-values q) '(0.5 1.5 2) 1e-5)))))
            (bad (loop for c in checks unless (second c) collect (first c))))
       (om-print (if bad
-                    (format nil "pie-chart-test: BLAD w: ~{~a~^, ~}" bad)
+                    (format nil "pie-chart-test: ERROR in: ~{~a~^, ~}" bad)
                     "pie-chart-test: OK"))
       (null bad))))
 
@@ -574,7 +574,7 @@ Preview in the box: key m. Double-click opens the editor; vertices can be dragge
   (om-add-subviews self
     (setf (radar-handles-box self)
           (om-make-dialog-item 'om-check-box (om-make-point 15 (- (h self) 24)) (om-make-point 220 16)
-                               "Kropki na wierzcholkach"
+                               "Dots on vertices"
                                :di-action (om-dialog-item-act item
                                             (setf (radar-show-handles self) (om-checked-p item))
                                             (om-invalidate-view self))
@@ -635,10 +635,10 @@ Preview in the box: key m. Double-click opens the editor; vertices can be dragge
                 (incf ly 20)))
             (when (< ly (- h 10))
               (om-with-fg-color self *om-gray-color*
-                (om-draw-string lx (+ ly 10) (format nil "brzeg siatki: ~A" (radar-scale obj)))))
+                (om-draw-string lx (+ ly 10) (format nil "grid edge: ~A" (radar-scale obj)))))
             (when (and (realp (radar-ref obj)) (< (+ ly 30) (- h 10)))
               (om-with-fg-color self (om-make-color 0.85 0.2 0.2)
-                (om-draw-string lx (+ ly 30) (format nil "odniesienie: ~A" (radar-ref obj)))))))))))
+                (om-draw-string lx (+ ly 30) (format nil "reference: ~A" (radar-ref obj)))))))))))
 
 (defmethod om-view-click-handler ((self radar-chart-editor) where)
   (multiple-value-bind (cx cy r) (radar-editor-circle self)
@@ -773,12 +773,12 @@ Preview in the box: key m. Double-click opens the editor; vertices can be dragge
 Returns the path of the saved file or nil.
 The same is available in the editor: File > Export > SVG."
   (let ((pathname (or path (om-choose-new-file-dialog :directory (def-save-directory)
-                                                      :prompt "Nowy plik SVG"
+                                                      :prompt "New SVG file"
                                                       :types '("SVG Files" "*.svg")))))
     (when pathname
       (with-open-file (s pathname :direction :output :if-exists :supersede :external-format :utf-8)
         (write-string (radar-svg-string self size show-labels dots line-size font-family font-size) s))
-      (om-print (format nil "radar->svg: zapisano ~A" (namestring pathname)))
+      (om-print (format nil "radar->svg: saved ~A" (namestring pathname)))
       pathname)))
 
 (defmethod get-menubar ((self radar-chart-editor))
@@ -806,20 +806,20 @@ The same is available in the editor: File > Export > SVG."
     (let* ((p (make-instance 'radar-chart :radar-values (list 1 4 2 -1 'x)))
            (checks
             (list
-             (list "skala auto" (= (radar-scale p) 4))
-             (list "skala max" (= (radar-scale (make-instance 'radar-chart :radar-values (list 1 2) :radar-max 10)) 10))
-             (list "skala zero" (= (radar-scale (make-instance 'radar-chart :radar-values (list 0 -2))) 1))
-             (list "ulamki" (near (radar-fracs p) '(0.25 1 0.5 0 0) 1d-9))
-             (list "wierzcholki" (and (near (radar-vertex 0 4 0 0 10 1) '(0 -10) 1d-9)
+             (list "auto scale" (= (radar-scale p) 4))
+             (list "max scale" (= (radar-scale (make-instance 'radar-chart :radar-values (list 1 2) :radar-max 10)) 10))
+             (list "zero scale" (= (radar-scale (make-instance 'radar-chart :radar-values (list 0 -2))) 1))
+             (list "fractions" (near (radar-fracs p) '(0.25 1 0.5 0 0) 1d-9))
+             (list "vertices" (and (near (radar-vertex 0 4 0 0 10 1) '(0 -10) 1d-9)
                                       (near (radar-vertex 1 4 0 0 10 1) '(10 0) 1d-9)
                                       (near (radar-vertex 2 4 0 0 10 0.5) '(0 5) 1d-9)))
-             (list "przeciaganie" (and (= (radar-drag-value 1 4 0 0 100 50 20 4) 2)
+             (list "dragging" (and (= (radar-drag-value 1 4 0 0 100 50 20 4) 2)
                                        (= (radar-drag-value 1 4 0 0 100 300 0 4) 4)
                                        (= (radar-drag-value 1 4 0 0 100 -50 0 4) 0)
                                        (near (list (radar-drag-value 0 4 0 0 100 0 -33 3)) '(0.99) 1e-5)))
-             (list "zmiana wartosci" (progn (radar-set-value p 2 3)
+             (list "value change" (progn (radar-set-value p 2 3)
                                             (equal (radar-values p) (list 1 4 3 -1 'x))))
-             (list "skala z odniesieniem"
+             (list "scale with reference"
                    (= (radar-scale (make-instance 'radar-chart :radar-values (list 1 2) :radar-ref 5)) 5))
              (list "svg"
                    (let* ((sq (make-instance 'radar-chart :radar-values (list 1 1 1 1) :radar-max 1 :radar-labels (list "a&b" nil nil nil)))
@@ -830,7 +830,7 @@ The same is available in the editor: File > Export > SVG."
                           (null (search "<text" txt))
                           (search "a&amp;b</text>" txt2)
                           (= 4 (count-subseq "<circle" txt2)))))
-             (list "etykiety"
+             (list "labels"
                    (let ((few (make-instance 'radar-chart :radar-values (list 1 2 3)))
                          (lab (make-instance 'radar-chart :radar-values (list 1 2 3) :radar-labels (list "a" nil 7)))
                          (many (make-instance 'radar-chart :radar-values (make-list 30 :initial-element 1))))
@@ -841,6 +841,6 @@ The same is available in the editor: File > Export > SVG."
                           (null (radar-axis-label many 5)))))))
            (bad (loop for c in checks unless (second c) collect (first c))))
       (om-print (if bad
-                    (format nil "radar-chart-test: BLAD w: ~{~a~^, ~}" bad)
+                    (format nil "radar-chart-test: ERROR in: ~{~a~^, ~}" bad)
                     "radar-chart-test: OK"))
       (null bad))))

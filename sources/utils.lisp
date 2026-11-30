@@ -854,7 +854,7 @@ A list of colours can also be given - the result is a list of lists."
          (vals (case n
                  ((6 8) (loop for i from 0 below n by 2 collect (hex-digits-value s i 2)))
                  ((3 4) (loop for i from 0 below n collect (* 17 (hex-digits-value s i 1))))
-                 (t (om-beep-msg (format nil "hex->rgb: nieznany zapis koloru ~s" hex))
+                 (t (om-beep-msg (format nil "hex->rgb: unknown colour notation ~s" hex))
                     (return-from hex->rgb nil)))))
     (if (and (numberp range) (= range 255))
         vals
@@ -873,7 +873,7 @@ A list of colours can also be given - the result is a list of lists."
                  (equal (hex->rgb '("#000" "#fff") :range 255) '((0 0 0) (255 255 255)))
                  (every #'(lambda (a b) (< (abs (- a b)) 1e-6))
                         (hex->rgb "#ff8000") '(1.0 0.5019608 0.0)))))
-    (om-print (format nil "hex->rgb-test: ~a" (if ok "OK" "BLAD")))
+    (om-print (format nil "hex->rgb-test: ~a" (if ok "OK" "ERROR")))
     ok))
 
 ; (r g b) 0..1 -> kolor zapisany szesnastkowo
@@ -898,7 +898,7 @@ Inverse of hex->rgb."
                  (equal (mapcar #'string-downcase (rgb->hex '((0 0 0) (1 1 1)))) '("#000000" "#ffffff"))
                  (string-equal (rgb->hex '(1.2 -0.1 0)) "#ff0000")
                  (string-equal (rgb->hex (hex->rgb "#d4af37")) "#d4af37"))))
-    (om-print (format nil "rgb->hex-test: ~a" (if ok "OK" "BLAD")))
+    (om-print (format nil "rgb->hex-test: ~a" (if ok "OK" "ERROR")))
     ok))
 
 ;===========================================
@@ -913,7 +913,7 @@ Inverse of hex->rgb."
 
 (defvar *om-cywin-compiling* nil)   ; defvar: ponowne wczytanie nie zeruje flagi
 
-(defvar *om-cywin-compile-report* "om-cywin: kompilacja jeszcze sie nie odbyla")
+(defvar *om-cywin-compile-report* "om-cywin: compilation has not run yet")
 
 (defparameter *om-cywin-compiled-forms* '(defun defmethod defmethod! defmethod*))
 
@@ -949,7 +949,7 @@ Inverse of hex->rgb."
                                          (if (consp (cdr form)) (cadr form) "?"))
                                  failed)))))))
       (setf *om-cywin-compile-report*
-            (format nil "om-cywin: skompilowano ~A definicji w ~,1F s~@[; bez kompilacji: ~{~A~^, ~}~]"
+            (format nil "om-cywin: compiled ~A definitions in ~,1F s~@[; not compiled: ~{~A~^, ~}~]"
                     ok (/ (- (get-internal-real-time) t0) internal-time-units-per-second)
                     (reverse failed)))
       (om-print *om-cywin-compile-report*))))

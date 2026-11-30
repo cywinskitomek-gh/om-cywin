@@ -44,7 +44,7 @@
   (let* ((c (char-upcase (character (if (stringp letter) (char letter 0) letter))))
          (base (or (cdr (assoc (char-code c) *spiral-diacritics*)) c)))
     (or (position base *spiral-letters*)
-        (error "Litera ~A nie nalezy do palety Alfabetu" letter))))
+        (error "Letter ~A is not in the Alfabet palette" letter))))
 
 (defun spiral-letter-hue (k)   ; ukryj
   "Hue (degrees) of the letter with index K - as letterHue in Remotion (palette.ts)."
@@ -153,7 +153,7 @@ in the Listener - for comparing directions and models (:circle :interleave :heli
   (let ((rows (loop for k from 0 below 22
                     collect (destructuring-bind (p1 p2) (spiral-letter-poles-raw k lo hi direction model needle turn align-hue)
                               (list (string (char *spiral-letters* k)) (+ p1 shift) (+ p2 shift) (round (spiral-letter-hue k)))))))
-    (om-print (format nil "~:[model ~A~@[ (igla ~A)~]~;barwa = tension~*~*~], tension ~A..~A, kierunek ~A~[~:;, przesuniecie ~:*~@D~]~%~{~{~A: ~A -> ~A  (~A st.)~}~^~%~}"
+    (om-print (format nil "~:[model ~A~@[ (needle ~A)~]~;hue = tension~*~*~], tension ~A..~A, direction ~A~[~:;, shift ~:*~@D~]~%~{~{~A: ~A -> ~A  (~A deg.)~}~^~%~}"
                       align-hue model (and (eq model :helix) needle) lo hi direction shift rows))
     rows))
 
@@ -558,14 +558,14 @@ as in letter-tension-poles. <size> side of the image in pixels. <dark> t = dark 
 nil = white (for print). <title> heading or nil. <needles> nil = no needles.
 <font-family>, <font-size> as in radar->svg. Returns the file path."
   (let ((pathname (or path (om-choose-new-file-dialog :directory (def-save-directory)
-                                                      :prompt "Nowy plik SVG"
+                                                      :prompt "New SVG file"
                                                       :types '("SVG Files" "*.svg")))))
     (when pathname
       (with-open-file (s pathname :direction :output :if-exists :supersede :external-format :utf-8)
         (write-string (spiral-svg-string lo hi shift direction model needle turn align-hue size dark
                                          font-family font-size title needles)
                       s))
-      (om-print (format nil "tension-spiral->svg: zapisano ~A" (namestring pathname)))
+      (om-print (format nil "tension-spiral->svg: saved ~A" (namestring pathname)))
       pathname)))
 
 ;;; --------------------------- test -----------------------------------------
@@ -574,60 +574,60 @@ nil = white (for print). <title> heading or nil. <needles> nil = no needles.
   (flet ((near (a b) (< (abs (- a b)) 1d-6)))
     (let* ((checks
             (list
-             (list "A (domyslnie 113..244, shift wg *spiral-shift*)" (equal (letter-tension-poles "A") (list (+ 113 *spiral-shift*) (+ 179 *spiral-shift*))))
-             (list "A bez przesuniecia" (equal (letter-tension-poles "A" :shift 0) '(113 179)))
-             (list "rowne odstepy" (let ((ps (loop for k below 22 collect (first (letter-tension-poles (string (char *spiral-letters* k)))))))
+             (list "A (default 113..244, shift from *spiral-shift*)" (equal (letter-tension-poles "A") (list (+ 113 *spiral-shift*) (+ 179 *spiral-shift*))))
+             (list "A without shift" (equal (letter-tension-poles "A" :shift 0) '(113 179)))
+             (list "equal spacing" (let ((ps (loop for k below 22 collect (first (letter-tension-poles (string (char *spiral-letters* k)))))))
                                      (every #'(lambda (a b) (= (- b a) 6)) ps (cdr ps))))
-             (list "L naprzeciw A" (equal (spiral-letter-poles-raw 11 113 246 1) '(180 113)))
+             (list "L opposite A" (equal (spiral-letter-poles-raw 11 113 246 1) '(180 113)))
              (list "B" (equal (spiral-letter-poles-raw 1 113 246 1) '(119 186)))
              (list "Z" (equal (spiral-letter-poles-raw 21 113 246 1) '(241 174)))
-             (list "kierunek -1" (equal (spiral-letter-poles-raw 1 113 246 -1) '(241 174)))
-             (list "igla 67" (loop for k below 22
+             (list "direction -1" (equal (spiral-letter-poles-raw 1 113 246 -1) '(241 174)))
+             (list "needle 67" (loop for k below 22
                                    always (destructuring-bind (p1 p2) (spiral-letter-poles-raw k 113 246 1)
                                             (and (<= 113 p1 246) (<= 113 p2 246)
                                                  (= (mod (- p2 p1) 134) 67)))))
-             (list "barwa A" (near (spiral-letter-hue 0) (mod (- 361 (/ 360d0 44)) 360)))
-             (list "barwa tension" (and (near (tension-hue 113 :lo 113 :hi 246) (spiral-letter-hue 0))
+             (list "hue of A" (near (spiral-letter-hue 0) (mod (- 361 (/ 360d0 44)) 360)))
+             (list "hue of tension" (and (near (tension-hue 113 :lo 113 :hi 246) (spiral-letter-hue 0))
                                         (near (tension-hue 180 :lo 113 :hi 246) (mod (+ (spiral-letter-hue 0) 180) 360))
                                         (near (tension-hue 247 :lo 113 :hi 246) (spiral-letter-hue 0))
                                         (near (tension-hue 179) (mod (+ (spiral-letter-hue 0) 180) 360))))
-             (list "przeplot" (and (equal (spiral-letter-poles-raw 0 113 246 1 :interleave) '(113 180))
+             (list "interleave" (and (equal (spiral-letter-poles-raw 0 113 246 1 :interleave) '(113 180))
                                    (equal (spiral-letter-poles-raw 1 113 246 1 :interleave) '(125 192))
                                    (equal (spiral-letter-poles-raw 10 113 246 1 :interleave) '(235 168))
                                    (equal (spiral-letter-poles-raw 11 113 246 1 :interleave) '(241 174))
                                    (equal (spiral-letter-poles-raw 21 113 246 1 :interleave) '(119 186))))
-             (list "spirala" (and (equal (spiral-letter-poles-raw 1 113 246 1 :helix :up) '(118 177))
+             (list "helix" (and (equal (spiral-letter-poles-raw 1 113 246 1 :helix :up) '(118 177))
                                   (equal (spiral-letter-poles-raw 21 113 246 1 :helix :up) '(226 285))
                                   (equal (spiral-letter-poles-raw 0 113 246 1 :helix :down) '(113 46))
                                   (equal (spiral-letter-poles-raw 21 113 246 1 :helix :down) '(241 174))))
-             (list "barwa = tension" (and (equal (spiral-letter-poles-raw 0 118 237 1 :circle :up nil t) '(118 178))
+             (list "hue = tension" (and (equal (spiral-letter-poles-raw 0 118 237 1 :circle :up nil t) '(118 178))
                                           (equal (spiral-letter-poles-raw 1 118 237 1 :circle :up nil t) '(232 172))
                                           (near (tension-hue 240 :lo 120 :hi 239 :align-hue t) 0)
                                           (near (tension-hue 180 :lo 120 :hi 239 :align-hue t) 180)))
-             (list "losowanie z wagami" (and (loop repeat 200 always (= (spiral-pick-index '(0 1 0)) 1))
+             (list "weighted draw" (and (loop repeat 200 always (= (spiral-pick-index '(0 1 0)) 1))
                                              (loop repeat 200 always (member (spiral-pick-index '(1 1)) '(0 1)))))
-             (list "bez powtorzen" (let ((r (spiral-pick-without-replacement '(1 2 3 4 5) '(1 1 1 1 1) 5)))
+             (list "without repetition" (let ((r (spiral-pick-without-replacement '(1 2 3 4 5) '(1 1 1 1 1) 5)))
                                      (equal (sort (copy-list r) #'<) '(1 2 3 4 5))))
              (list "gauss" (let ((w (spiral-gauss-weights '(4800 6000 7200) 6000 1200)))
                              (and (near (second w) 1) (near (first w) (exp -0.5d0)) (near (third w) (exp -0.5d0)))))
-             (list "wybor dzwiekow" (and (equal (gauss-pick-pitches '(7100 4800 6000) 5) '(4800 6000 7100))
+             (list "choice of pitches" (and (equal (gauss-pick-pitches '(7100 4800 6000) 5) '(4800 6000 7100))
                                          (equal (gauss-pick-pitches '(4800 6000 7100) 1 :weights '(0 0 1)) '(7100))
                                          (= (length (gauss-pick-pitches '(4800 5500 6000 6200 6700) 3 :weights :pascal)) 3)))
-             (list "okno tension" (loop repeat 200
+             (list "tension window" (loop repeat 200
                                         always (multiple-value-bind (tt p) (pick-pole-tension '(120 180) :weights '(1 0) :width 3)
                                                  (and (= p 1) (<= 117 tt 123)))))
-             (list "pamiec matrycy" (eq (spiral-matrix 2 3 '(2100 10800)) (spiral-matrix 2 3 '(2100 10800))))
-             (list "probki BPF" (let ((b (simple-bpf-from-list '(0 50 100) '(0 100 0) 'bpf 0)))
+             (list "matrix cache" (eq (spiral-matrix 2 3 '(2100 10800)) (spiral-matrix 2 3 '(2100 10800))))
+             (list "BPF samples" (let ((b (simple-bpf-from-list '(0 50 100) '(0 100 0) 'bpf 0)))
                                   (equal (mapcar #'round (spiral-param-list b 5)) '(0 50 100 50 0))))
-             (list "parametry" (and (equal (spiral-param-list 7 3) '(7 7 7))
+             (list "parameters" (and (equal (spiral-param-list 7 3) '(7 7 7))
                                     (equal (spiral-param-list '(1 2) 3) '(1 2 2))))
-             (list "mala sigma" (and (equal (gauss-pick-pitches '(3600 5500 6000 6200 8400) 2 :center 6100 :sigma 0 :band nil)
+             (list "small sigma" (and (equal (gauss-pick-pitches '(3600 5500 6000 6200 8400) 2 :center 6100 :sigma 0 :band nil)
                                             '(6000 6200))
                                      (equal (gauss-pick-pitches '(3600 5500 6000 6200 8400) 2 :center 6100 :sigma 0)
                                             '(6000))))
-             (list "pas :cut" (equal (gauss-pick-pitches '(3600 5500 6000 6200 8400) 5 :center 6000 :sigma 600)
+             (list "band :cut" (equal (gauss-pick-pitches '(3600 5500 6000 6200 8400) 5 :center 6000 :sigma 600)
                                      '(5500 6000 6200)))
-             (list "pas pusty" (equal (gauss-pick-pitches '(3600 8400) 3 :center 6000 :sigma 100) '(3600)))
+             (list "empty band" (equal (gauss-pick-pitches '(3600 8400) 3 :center 6000 :sigma 100) '(3600)))
              (list "offset gauss" (let ((offs (loop repeat 1000 collect (nth-value 2 (pick-pole-tension '(150 200) :weights '(1 0) :width 3 :offset :gauss)))))
                                     (and (every #'(lambda (o) (<= -3 o 3)) offs)
                                          (> (count-if #'(lambda (o) (<= -1 o 1)) offs) 550)
@@ -638,13 +638,13 @@ nil = white (for print). <title> heading or nil. <needles> nil = no needles.
                                  (= (pick-pole-tension '(120 180) :weights '(1 0) :width 4 :offset 0.5) 122)))
              (list "svg" (let ((x (spiral-svg-string 120 239 0 1 :circle :up nil nil 400 t "Helvetica" nil "t" t)))
                            (and (search "<svg" x) (search "</svg>" x) (= (count #\< x) (count #\> x)))))
-             (list "przesuniecie" (and (equal (letter-tension-poles "A" :shift -2) '(111 177))
+             (list "shift" (and (equal (letter-tension-poles "A" :shift -2) '(111 177))
                                        (equal (letter-tension-poles '("A") :shift 3) '((116 182)))))
-             (list "wagi" (equal (nth-value 1 (letter-tension-poles "A")) '(1 0.7)))
-             (list "ogonki" (= (spiral-letter-index (string (code-char 321))) (spiral-letter-index "L")))))
+             (list "weights" (equal (nth-value 1 (letter-tension-poles "A")) '(1 0.7)))
+             (list "diacritics" (= (spiral-letter-index (string (code-char 321))) (spiral-letter-index "L")))))
            (bad (loop for c in checks unless (second c) collect (first c))))
       (om-print (if bad
-                    (format nil "tension-spiral-test: BLAD w: ~{~a~^, ~}" bad)
+                    (format nil "tension-spiral-test: ERROR in: ~{~a~^, ~}" bad)
                     "tension-spiral-test: OK"))
       (null bad))))
 
@@ -740,17 +740,17 @@ Without <ref>, when the number of tensions does not match the number of chords, 
          (warn-len (and (consp tensions) (null ref-on) (/= (length tensions) n)))
          (txt (tension-text-string chords (lonset self) (ldur self) (lvel self) tl lo hi direction shift)))
     (when warn-len
-      (om-print (format nil "chseq->tension-text: ~D tension, a ~D akordow - tension moga byc przesuniete; podlacz chord-seq zrodlowy do :ref"
+      (om-print (format nil "chseq->tension-text: ~D tension values for ~D chords - tensions may be shifted; connect the source chord-seq to :ref"
                         (length tensions) n)))
     ;; tension z matrycy dla akordow <self>, a kilka akordow ma ten sam onset - zwykle chord-seq po tie-chseq-notes bez :ref
     (when (and (null tensions) (not (typep ref 'chord-seq)))
       (let* ((ons (subseq (lonset self) 0 n))
              (dup (- n (length (remove-duplicates ons :test #'=)))))
         (when (> dup 0)
-          (om-print (format nil "chseq->tension-text: ~D akord(ow) ma powtorzony onset - tension liczone z pojedynczych akordow; po tie-chseq-notes podlacz chord-seq zrodlowy do :ref"
+          (om-print (format nil "chseq->tension-text: ~D chord(s) with a repeated onset - tension computed from single chords; after tie-chseq-notes connect the source chord-seq to :ref"
                             dup)))))
     (when (> missing 0)
-      (om-print (format nil "chseq->tension-text: pominieto ~D akord(ow) bez tension" missing)))
+      (om-print (format nil "chseq->tension-text: skipped ~D chord(s) without tension" missing)))
     (let ((file (cond ((stringp path) path)
                       ((pathnamep path) path)
                       ((eq path t) (om-choose-new-file-dialog :directory (def-save-directory)
@@ -759,7 +759,7 @@ Without <ref>, when the number of tensions does not match the number of chords, 
       (when file
         (with-open-file (o file :direction :output :if-exists :supersede :external-format :utf-8)
           (write-string txt o))
-        (om-print (format nil "chseq->tension-text: zapisano ~A" (namestring file)))))
+        (om-print (format nil "chseq->tension-text: saved ~A" (namestring file)))))
     txt))
 
 (defun chseq->tension-text-test ()   ; ukryj
@@ -776,16 +776,16 @@ Without <ref>, when the number of tensions does not match the number of chords, 
          (src (make-instance 'chord-seq :lmidic '((6000) (6200) (6400)) :lonset '(0 500 1000)
                              :ldur '((400) (400) (400)) :lvel '((100) (100) (100))))
          (t4 (chseq->tension-text cs '(150 160 170) :ref src))
-         (checks (list (list "linie z liczbami"
+         (checks (list (list "lines with numbers"
                              (search (format nil "0  6000  1500  100  150~%0  6700  1000  90  150~%1000  6200  750  80  187") t1))
                        (list "params pole-chord-seq" (and (search "0  6000  1500  100  140" t2) (search "1000  6200  750  80  203" t2)))
-                       (list "jedno tension" (search "1000  6200  750  80  120" t3))
-                       (list "naglowek" (eql 0 (search ";; tension-text" t1)))
-                       (list "naglowek kola" (and (search (format nil ";; kolo: lo 113 hi 244 direction 1 shift ~D" *spiral-shift*) t1)
+                       (list "single tension" (search "1000  6200  750  80  120" t3))
+                       (list "header" (eql 0 (search ";; tension-text" t1)))
+                       (list "wheel header" (and (search (format nil ";; kolo: lo 113 hi 244 direction 1 shift ~D" *spiral-shift*) t1)
                                                   (search ";; kolo: lo 113 hi 244 direction -1 shift -2"
                                                           (chseq->tension-text cs 150 :direction -1 :shift -2))))
-                       (list "ref po onsetach" (and (search "0  6700  1000  90  150" t4) (search "1000  6200  750  80  170" t4)))
-                       (list "nil + ref: tension z akordow zrodlowych"
+                       (list "ref by onsets" (and (search "0  6700  1000  90  150" t4) (search "1000  6200  750  80  170" t4)))
+                       (list "nil + ref: tension from source chords"
                              (let* ((split (make-instance 'chord-seq :lmidic '((6000) (6700) (6200)) :lonset '(0 0 1000)
                                                                      :ldur '((1500) (1000) (750)) :lvel '((100) (90) (80))))
                                     (t5 (chseq->tension-text split nil :ref cs))
@@ -796,7 +796,7 @@ Without <ref>, when the number of tensions does not match the number of chords, 
                                     (search (format nil "1000  6200  750  80  ~D" b) t5))))))
          (bad (loop for c in checks unless (second c) collect (first c))))
     (om-print (if bad
-                  (format nil "chseq->tension-text-test: BLAD w: ~{~a~^, ~}" bad)
+                  (format nil "chseq->tension-text-test: ERROR in: ~{~a~^, ~}" bad)
                   "chseq->tension-text-test: OK"))
     (null bad)))
 
@@ -875,15 +875,15 @@ Header lines (starting with ;) and empty lines are skipped.
          (txt (chseq->tension-text cs '(150 187)))
          (ref '((6000 0 1500 100 150) (6700 0 1000 90 150) (6200 1000 750 80 187)))
          (checks
-           (list (list "napis" (equal (tension-text->list txt) ref))
-                 (list "lista linii" (equal (tension-text->list (tension-text-lines txt)) ref))
-                 (list "CRLF i tabulatory"
+           (list (list "string" (equal (tension-text->list txt) ref))
+                 (list "list of lines" (equal (tension-text->list (tension-text-lines txt)) ref))
+                 (list "CRLF and tabs"
                        (equal (tension-text->list (format nil ";; x~c~c0~c6000 1500  100 150~c~c"
                                                           #\Return #\Newline #\Tab #\Return #\Newline))
                               '((6000 0 1500 100 150))))))
          (bad (loop for c in checks unless (second c) collect (first c))))
     (om-print (if bad
-                  (format nil "tension-text->list-test: BLAD w: ~{~a~^, ~}" bad)
+                  (format nil "tension-text->list-test: ERROR in: ~{~a~^, ~}" bad)
                   "tension-text->list-test: OK"))
     (null bad)))
 
@@ -957,16 +957,16 @@ For a list of tensions every output is a list."
              (list (list "A 113" (equal (subseq (tl 113 :shift 0) 0 3) '("A" 0 "L")))
                    (list "L 179" (equal (subseq (tl 179 :shift 0) 0 3) '("L" 0 "A")))
                    (list "B +2" (equal (subseq (tl 121 :shift 0) 0 2) '("B" 2)))
-                   (list "remis 116" (equal (subseq (tl 116 :shift 0) 0 2) '("B" -3)))
-                   (list "zawiniecie 244" (equal (subseq (tl 244 :shift 0) 0 3) '("A" -1 "L")))
+                   (list "tie 116" (equal (subseq (tl 116 :shift 0) 0 2) '("B" -3)))
+                   (list "wrap 244" (equal (subseq (tl 244 :shift 0) 0 3) '("A" -1 "L")))
                    (list "shift 2" (equal (subseq (tl 115 :shift 2) 0 2) '("A" 0)))
-                   (list "przeniesienie 250" (equal (tl 250 :shift 0) (tl 118 :shift 0)))
-                   (list "przeniesienie 60" (let ((r (tl 60 :shift 0)))
+                   (list "into range 250" (equal (tl 250 :shift 0) (tl 118 :shift 0)))
+                   (list "into range 60" (let ((r (tl 60 :shift 0)))
                                               (and (equal (subseq r 0 2) '("N" 1)) (= (fifth r) 192))))
-                   (list "przeniesienie :helix" (= (fifth (tl 300 :model :helix :shift 0)) 168))
-                   (list "lista" (equal (first (tl '(113 179 215) :shift 0)) '("A" "L" "S")))
-                   (list "barwa A" (< (abs (- (fourth (tl 113 :shift 0)) (spiral-letter-hue 0))) 1d-6))
-                   (list "odwrotnosc"
+                   (list "into range :helix" (= (fifth (tl 300 :model :helix :shift 0)) 168))
+                   (list "list" (equal (first (tl '(113 179 215) :shift 0)) '("A" "L" "S")))
+                   (list "hue of A" (< (abs (- (fourth (tl 113 :shift 0)) (spiral-letter-hue 0))) 1d-6))
+                   (list "inverse"
                          (loop for (model needle) in '((:circle :up) (:interleave :up) (:helix :up) (:helix :down))
                                always (loop for k from 0 below 22
                                             for letter = (string (char *spiral-letters* k))
@@ -975,6 +975,6 @@ For a list of tensions every output is a list."
                                                           (list letter 0)))))))
            (bad (loop for c in checks unless (second c) collect (first c))))
       (om-print (if bad
-                    (format nil "tension->letter-test: BLAD w: ~{~a~^, ~}" bad)
+                    (format nil "tension->letter-test: ERROR in: ~{~a~^, ~}" bad)
                     "tension->letter-test: OK"))
       (null bad))))

@@ -142,7 +142,7 @@ Returns the path of the saved file."
                       (push ib images) (push iw images)
                       (multiple-value-bind (v vw vh) (picture-image-bgra view ib)
                         (unless (and (= vw w) (= vh h))
-                          (error "save-picture-safe: obraz ma ~Ax~A zamiast ~Ax~A" vw vh w h))
+                          (error "save-picture-safe: the picture is ~Ax~A instead of ~Ax~A" vw vh w h))
                         (setf black v))
                       (setf white (picture-image-bgra view iw))))
                   (save-hdr-png (picture-hdr-rows base black white w h) (namestring file)
@@ -169,6 +169,6 @@ Returns the path of the saved file."
                                               (make-array 4 :element-type '(unsigned-byte 8) :initial-contents '(128 128 128 255))
                                               1 1)))
                      (< (abs (- (first (caar r)) (+ (* 0.8d0 (/ 128 255d0)) 0d0))) 1d-9))))
-      (om-print (format nil "save-picture-safe-test (~A zapisow): ~A, HDR: ~A, skladanie: ~A"
-                        n (if ok "OK" "BLAD") (if hdr-ok "OK" "BLAD") (if mix-ok "OK" "BLAD")))
+      (om-print (format nil "save-picture-safe-test (~A saves): ~A, HDR: ~A, compositing: ~A"
+                        n (if ok "OK" "ERROR") (if hdr-ok "OK" "ERROR") (if mix-ok "OK" "ERROR")))
       (and ok hdr-ok mix-ok t))))

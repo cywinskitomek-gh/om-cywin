@@ -491,7 +491,7 @@ Notes with the same onset are merged into one chord."
                         (bpf-pad-read-file text) text))
                    ((pathnamep text) (bpf-pad-read-file text))
                    ((null text)
-                    (let ((f (om-choose-file-dialog :prompt "Plik ze Szkicownika nut")))
+                    (let ((f (om-choose-file-dialog :prompt "File from the Notes Sketchbook")))
                       (and f (bpf-pad-read-file f))))
                    (t (format nil "~A" text)))))
     (when str
@@ -509,14 +509,14 @@ Notes with the same onset are merged into one chord."
                              :ldur (mapcar #'(lambda (g) (mapcar #'(lambda (x) (round (second x))) (cdr g))) groups)
                              :lvel (mapcar #'(lambda (g) (make-list (length (cdr g)) :initial-element (or vel v))) groups)
                              :lchan (mapcar #'(lambda (g) (make-list (length (cdr g)) :initial-element chan)) groups)))
-            (progn (om-print "chseq-from-text: potrzebne trzy listy liczb tej samej dlugosci (wysokosci, poczatki, dlugosci)") nil))))))
+            (progn (om-print "chseq-from-text: three number lists of the same length are needed (pitches, onsets, durations)") nil))))))
 
 (defun chseq-from-text-test ()   ; ukryj
   (let* ((cs (chseq-from-text (format nil ";; nuty-pad: t  (tempo 120, metrum 4/4, velocity 90)~%(6000 6400 6700)~%(0 500 500)~%(500 250 1000)~%")))
          (checks
-          (list (list "akordy" (and cs (equal (subseq (lonset cs) 0 2) '(0 500)) (equal (lmidic cs) '((6000) (6400 6700)))))
+          (list (list "chords" (and cs (equal (subseq (lonset cs) 0 2) '(0 500)) (equal (lmidic cs) '((6000) (6400 6700)))))
                 (list "velocity" (and cs (equal (lvel cs) '((90) (90 90)))))
-                (list "zly tekst" (null (chseq-from-text "bez liczb")))))
+                (list "bad text" (null (chseq-from-text "bez liczb")))))
          (bad (remove-if #'second checks)))
-    (dolist (c bad) (om-print (format nil "chseq-from-text-test: BLAD w: ~A" (first c))))
+    (dolist (c bad) (om-print (format nil "chseq-from-text-test: ERROR in: ~A" (first c))))
     (null bad)))
