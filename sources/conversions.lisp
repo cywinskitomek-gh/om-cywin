@@ -1787,6 +1787,6 @@ output 3: the course - at each change of the number of notes (tension number not
                  (setf prev n))
                (when (and (null pent) (>= n 5)) (setf pent i))
                (when (and (null cluster) (>= n 12)) (setf cluster i))))
-    (om-print (format nil "tension-octave-landmarks: pentatonika ~A, klaster ~A, roznica ~A"
+    (om-print (format nil "tension-octave-landmarks: first pentatonic ~A, first cluster ~A, difference ~A"
                       pent cluster (and pent cluster (- cluster pent))))
     (values pent cluster (reverse steps))))
