@@ -1,0 +1,143 @@
+<html>
+<head><title>DIGITS-TO-PIC - om-cywin Reference Documentation</title>
+<STYLE TYPE="text/css"><!--  
+
+BODY {background-color: #EEEEEE;
+	  font-family: Verdana;
+font-size: 12;
+color : #0000000;
+}
+
+A:link {text-decoration: underline; color : 333366;}
+A:visited {text-decoration: underline; color : 333366;}
+A:active {Verdana; text-decoration: underline; color:333366;}
+A:hover {Verdana; text-decoration: underline; color: 333366;}
+
+H1 {
+ color : #333333;
+ font-size: 18;
+ font-weight: bold
+ text-align: left;
+}
+	
+H2 {
+ color : #333333;
+ font-size: 16;
+ font-weight: bold;
+}
+
+H3 {
+ color : #444444;
+ font-size: 12;
+ font-weight: bold;
+}
+
+P,UL,LI, TD {	
+ font-size: 11;
+ text-indent: 0cm;
+ text-align: justify;
+}
+.right {text-align: right ;}
+.center {text-align: center ;}
+.top {text-align: top ;}
+   --></style>
+</head>
+<body bgcolor=BBBBBB>
+<br>
+<table align=center bgcolor=FFFFFF width=87%><tr>
+<td>
+<h2>DIGITS-TO-PIC</h2>
+<font size=-1>[GENERIC-FUNCTION]</font><br><br>
+</td><td width=130>
+<img src=./omlogo.gif width=100><br>
+<font size=-2 align=right><a href=index.html>om-cywin<br> Function Reference</a></font>
+</td></tr>
+<tr><td colspan=2>
+<font color=882222><b>ARGUMENTS:</b></font><br>
+<table width=100% border=0>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>num</b></font>
+</td>
+<td>number (integer &gt;= 0)</td>
+<td>[default = 0]</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>ndigits</b></font>
+</td>
+<td>number of digit places</td>
+<td>[default = 4]</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>weight</b></font>
+</td>
+<td>line width</td>
+<td>[default = 1]</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>scale</b></font>
+</td>
+<td>digit size (3/8 = 3/4 of the height)</td>
+<td>[default = 3/8]</td>
+</tr>
+<tr>
+<tr>
+<td>
+<i><b>&key</b></i><br>
+</td>
+<td colspan=3>&nbsp;</td></tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>color</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>bg-color</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>numb-xs-ys</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+</table>
+</tr>
+<tr><td colspan=2>
+<br><font color=882222><b>Description:</b></font><p>
+Draws the number &lt;num&gt; as a row of &lt;ndigits&gt; digits, like a counter, for the 3rd input (graphics)<br>
+of PICTURE: a background rectangle and one graphic-object (free shape) per digit, each digit in its own cell.<br>
+Leading zeros are not drawn; a number with more digits than &lt;ndigits&gt; shows only its last &lt;ndigits&gt; digits.<br>
+For anything other than an integer &gt;= 0 only the background is returned.<br>
+&lt;weight&gt; line width; &lt;scale&gt; digit size: 3/8 = 3/4 of the picture height.<br>
+&lt;color&gt; digits (default yellow), &lt;bg-color&gt; background (default dark blue, nil = none):<br>
+OM colour, (r g b) 0..255 (0..1 when no value is above 1) or a hex string.<br>
+&lt;numb-xs-ys&gt; digit shapes, nil = *numbers-xs-ys* (see numb-to-pic).<br>
+</p><br><br></td></tr>
+<td class=center colspan=2>
+<center><font size=-2>Auto doc generation by OpenMusic 8.0 &copy 2026 IRCAM</font></center>
+</td></tr></table>
+</body></html>

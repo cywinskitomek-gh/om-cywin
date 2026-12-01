@@ -438,6 +438,9 @@
 
     ("PICTURES" nil nil
       (
+        bpc-lib-to-pic-color
+        digits-to-pic
+        numb-to-pic
         save-picture-safe
       )
     nil)

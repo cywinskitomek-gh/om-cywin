@@ -172,3 +172,158 @@ Returns the path of the saved file."
       (om-print (format nil "save-picture-safe-test (~A saves): ~A, HDR: ~A, compositing: ~A"
                         n (if ok "OK" "ERROR") (if hdr-ok "OK" "ERROR") (if mix-ok "OK" "ERROR")))
       (and ok hdr-ok mix-ok t))))
+
+;==================================================
+; CYFRY I KRZYWE BPC JAKO GRAFIKI PICTURE
+; numb-to-pic, digits-to-pic i bpc-lib-to-pic-color - dawne podlatki z ~/OMWork/om8/elements
+; (numb-to-pic, t1, bpc-lib-to-pic-color) uzywane w latce "display 7".
+; Ksztalty cyfr: numbers-xs-ys / *numbers-xs-ys* (utils.lisp, wczytywany po tym pliku).
+
+(defun pic-digit-shapes (numb-xs-ys)   ; ukryj
+  "NUMB-XS-YS or, when nil, *numbers-xs-ys* (defined in utils.lisp, which is loaded after this file)."
+  (or numb-xs-ys (symbol-value '*numbers-xs-ys*)))
+
+(defun pic-graphic-color (color)   ; ukryj
+  "OM colour for a graphic-object from an OM colour, a hex string or a list (r g b):
+0..255 like make-color-255, or 0..1 when no value is above 1. nil = black."
+  (cond ((null color) (om-make-color 0 0 0))
+        ((om-color-p color) color)
+        ((stringp color) (pic-graphic-color (hex->rgb color)))
+        ((and (consp color) (every #'realp color))
+         (if (every #'(lambda (v) (<= v 1)) color)
+             (om-make-color (first color) (second color) (third color))
+             (make-color-255 (first color) (second color) (third color))))
+        (t color)))
+
+(defun digit-pic-points (shape scale x0 width)   ; ukryj
+  "Points (x y) 0..1 of a digit shape (xs ys) from numbers-xs-ys in a cell of the unit square:
+x = x0 + width * (1/2 + scale * xs), y = 1 - (1/2 + scale * ys)."
+  (let ((s (om+ (om* shape scale) 1/2)))
+    (mat-trans (list (om+ x0 (om* width (first s))) (om- 1 (second s))))))
+
+(defun number-digit-places (num ndigits)   ; ukryj
+  "Digits of NUM in NDIGITS places, from the highest: a list of (leading-zero digit).
+leading-zero is t for the zeros before the first other digit (never for the last place).
+Digits above NDIGITS places are dropped."
+  (let ((temp (list t nil num)))
+    (cdr (loop for i from ndigits downto 0
+               do (setf temp (cons (first temp) (multiple-value-list (floor (third temp) (expt 10 i))))
+                        (first temp) (and (first temp) (if (= i 0) nil (= (second temp) 0))))
+               collect (butlast temp)))))
+
+(defmethod! numb-to-pic ((n t) (numb-xs-ys t) (color t) (weight t) &key (scale 3/8))
+  :icon 9112
+  :numouts 2
+  :initvals '(0 nil (0 0 0) 1)
+  :indoc '("digit 0-9" "digit shapes, e.g. (numbers-xs-ys 1 25); nil = *numbers-xs-ys*"
+           "colour: OM colour, (r g b) or hex string" "line width")
+  :outdoc '("PICTURE with the digit" "graphic-object")
+  :doc "Draws the digit <n> (0-9) as a graphic-object (free shape) in the unit square of a PICTURE.
+<numb-xs-ys> digit shapes, e.g. (numbers-xs-ys 1 25); nil = *numbers-xs-ys* (the same shapes).
+<color> OM colour, (r g b) 0..255 like make-color-255 (0..1 when no value is above 1)
+or a hex string, e.g. \"#7fffff\".
+<weight> line width.
+<scale> digit size: 3/8 (default) = 3/4 of the picture height.
+Output 1: a PICTURE with the digit; output 2: the graphic-object, to combine with other graphics
+in the 3rd input (graphics) of PICTURE."
+  (let ((shapes (pic-digit-shapes numb-xs-ys)))
+    (if (not (and (integerp n) (< -1 n (length shapes))))
+        (progn
+          (om-print (format nil "numb-to-pic: ~A is not a digit 0-~A" n (1- (length shapes))))
+          (values nil nil))
+        (let ((g (make-instance 'graphic-object
+                                :graph-type 'pen
+                                :graph-points (digit-pic-points (nth n shapes) scale 0 1)
+                                :graph-color (pic-graphic-color color)
+                                :graph-line t :graph-size weight :graph-fill t))
+              (p (make-instance 'picture)))
+          (setf (graphics p) (list g))
+          (values p g)))))
+
+(defmethod! digits-to-pic ((num t) (ndigits integer) (weight t) (scale t)
+                           &key (color '(255 255 0)) (bg-color '(16 16 32)) (numb-xs-ys nil))
+  :icon 9112
+  :initvals '(0 4 1 3/8)
+  :indoc '("number (integer >= 0)" "number of digit places" "line width" "digit size (3/8 = 3/4 of the height)")
+  :doc "Draws the number <num> as a row of <ndigits> digits, like a counter, for the 3rd input (graphics)
+of PICTURE: a background rectangle and one graphic-object (free shape) per digit, each digit in its own cell.
+Leading zeros are not drawn; a number with more digits than <ndigits> shows only its last <ndigits> digits.
+For anything other than an integer >= 0 only the background is returned.
+<weight> line width; <scale> digit size: 3/8 = 3/4 of the picture height.
+<color> digits (default yellow), <bg-color> background (default dark blue, nil = none):
+OM colour, (r g b) 0..255 (0..1 when no value is above 1) or a hex string.
+<numb-xs-ys> digit shapes, nil = *numbers-xs-ys* (see numb-to-pic)."
+  (let ((bg (when bg-color
+              (make-instance 'graphic-object
+                             :graph-type 'rect :graph-points (list (list 0 0) (list 1 1))
+                             :graph-color (pic-graphic-color bg-color)
+                             :graph-line t :graph-size 1 :graph-fill t))))
+    (if (and (integerp num) (>= num 0))
+        (let ((shapes (pic-digit-shapes numb-xs-ys))
+              (col (pic-graphic-color color)))
+          (remove nil
+                  (cons bg
+                        (loop for (zero digit) in (number-digit-places num ndigits)
+                              for i from 0
+                              unless zero
+                                collect (make-instance 'graphic-object
+                                                       :graph-type 'pen
+                                                       :graph-points (digit-pic-points (nth digit shapes) scale
+                                                                                       (/ i ndigits) (/ 1 ndigits))
+                                                       :graph-color col
+                                                       :graph-line t :graph-size weight :graph-fill t)))))
+        (remove nil (list bg)))))
+
+(defmethod! bpc-lib-to-pic-color ((self list) &key (weight 1))
+  :icon 9112
+  :initvals '(nil)
+  :indoc '("list of BPCs (2nd output of BPC-LIB) or a BPC-LIB")
+  :doc "Turns BPCs into graphic-objects (free shapes) for the 3rd input (graphics) of PICTURE,
+each in the colour of its BPC.
+All curves are scaled together into the unit square, so they keep their positions relative to each other;
+higher y values are higher in the picture.
+<self> a list of BPCs (or BPFs), e.g. the 2nd output of BPC-LIB, or a BPC-LIB.
+<weight> line width."
+  (when self
+    (let* ((xs (mapcar #'x-points self))
+           (ys (mapcar #'y-points self))
+           (xs0 (om- xs (list-min xs)))
+           (ys0 (om- ys (list-min ys)))
+           (xmax (list-max xs0))
+           (ymax (list-max ys0))
+           (xn (if (zerop xmax) (om+ xs0 1/2) (om/ xs0 xmax)))
+           (yn (om- 1 (if (zerop ymax) (om+ ys0 1/2) (om/ ys0 ymax)))))
+      (mapcar #'(lambda (x y bpc)
+                  (make-instance 'graphic-object
+                                 :graph-type 'pen
+                                 :graph-points (mat-trans (list x y))
+                                 :graph-color (bpfcolor bpc)
+                                 :graph-line t :graph-size weight :graph-fill t))
+              xn yn self))))
+
+(defmethod bpc-lib-to-pic-color ((self bpf-lib) &key (weight 1))
+  (bpc-lib-to-pic-color (bpf-list self) :weight weight))
+
+(defun pic-digits-test ()   ; ukryj
+  "Checks number-digit-places, digits-to-pic, numb-to-pic and bpc-lib-to-pic-color; prints the result in the Listener."
+  (let* ((places-ok (and (equal (number-digit-places 1234567890 11)
+                                '((t 0) (nil 1) (nil 2) (nil 3) (nil 4) (nil 5) (nil 6) (nil 7) (nil 8) (nil 9) (nil 0)))
+                         (equal (number-digit-places 5 3) '((t 0) (t 0) (nil 5)))
+                         (equal (number-digit-places 0 3) '((t 0) (t 0) (nil 0)))
+                         (equal (number-digit-places 12345 3) '((nil 3) (nil 4) (nil 5)))))
+         (counter-ok (and (= (length (digits-to-pic 1234567890 11 3 2/5)) 11)
+                          (eq (graph-type (first (digits-to-pic 1234567890 11 3 2/5))) 'rect)
+                          (= (length (digits-to-pic -1 4 1 3/8)) 1)
+                          (= (length (digits-to-pic 7 4 1 3/8 :bg-color nil)) 1)))
+         (digit-ok (multiple-value-bind (p g) (numb-to-pic 5 nil '(127 255 255) 3)
+                     (let ((s (om+ 1/2 (om* (nth 5 (pic-digit-shapes nil)) 3/8))))
+                       (and (typep p 'picture) (= (length (graphics p)) 1)
+                            (equal (graph-points g) (mat-trans (list (first s) (om- 1 (second s)))))))))
+         (bpc-ok (let* ((res (bpc-lib-to-pic-color (list (simple-bpf-from-list '(0 10) '(0 5) 'bpc 0)
+                                                         (simple-bpf-from-list '(5 20) '(5 10) 'bpc 0))))
+                        (pts (flat (mapcar #'graph-points res))))
+                   (and (= (length res) 2) (= (list-min pts) 0) (= (list-max pts) 1)))))
+    (om-print (format nil "pic-digits-test: digit places ~A, digits-to-pic ~A, numb-to-pic ~A, bpc-lib-to-pic-color ~A"
+                      (if places-ok "OK" "ERROR") (if counter-ok "OK" "ERROR")
+                      (if digit-ok "OK" "ERROR") (if bpc-ok "OK" "ERROR")))
+    (and places-ok counter-ok digit-ok bpc-ok)))

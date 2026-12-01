@@ -19,7 +19,7 @@ Listed in the official [OpenMusic Libraries](https://openmusic-project.github.io
 | BPF | random deviation, BPF sums, BPFs from text |
 | PROBABILITY / SERIES / CONSTANTS | weighted random choice, Pascal's triangle, series, phi and tempered ratios |
 | CHARTS | PIE-CHART and RADAR-CHART classes with SVG export |
-| COLOR-LUTS / ALFABET-LUTS / LUT-VIEW / PICTURES | .cube colour LUTs (HLG), LUT preview, 16-bit HDR PNG |
+| COLOR-LUTS / ALFABET-LUTS / LUT-VIEW / PICTURES | .cube colour LUTs (HLG), LUT preview, 16-bit HDR PNG, digits, counters and BPC curves as PICTURE graphics |
 | CONVERSIONS / TENSION-SPIRAL | tension matrix, list of midic ↔ tension, sound → chord-seq and tensions, chord-seq → sound, tension wheel |
 | FILES / UTILS | helpers |
 
