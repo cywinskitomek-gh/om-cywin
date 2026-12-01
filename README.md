@@ -54,8 +54,11 @@ Note names follow the OpenMusic convention: C3 = MIDI 60 = 6000 midicents.
 
 ## Installation
 
-1. Download this repository and rename the folder to **`om-cywin 1.0`**.
-2. Put it in your OpenMusic libraries folder (e.g. `~/OM/Libraries/`) or add its parent folder
+1. Download **`om-cywin-1.0.zip`** from the [latest release](https://github.com/cywinskitomek-gh/om-cywin/releases/latest)
+   (under *Assets*) and unzip it. It contains a folder already named **`om-cywin 1.0`**.
+   *Alternatively:* green **Code** button → **Download ZIP**, unzip, and rename the folder
+   `om-cywin-main` to **`om-cywin 1.0`**.
+2. Put the `om-cywin 1.0` folder in your OpenMusic libraries folder (e.g. `~/OM/Libraries/`) or add its parent folder
    to the library search paths in OM 8 preferences.
 3. Load the library from the Libraries menu (or in a patch). The first load compiles the sources.
 
