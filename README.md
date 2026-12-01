@@ -47,6 +47,17 @@ The model is used, among others, in the author's cycle *Alfabet Toruński*
 
 Note names follow the OpenMusic convention: C3 = MIDI 60 = 6000 midicents.
 
+## Tutorials
+
+Tutorial patches with working examples, one for each group of boxes. The first ones came with version 1.0.017:
+`01-lnotes`, `31-tension`, `42-sound-to-notes`, `52-charts`, `55-pic-digits`; more will follow.
+
+- **Help > Import Tutorials Patches... > Libraries > om-cywin** copies them into your workspace.
+  Start with `00-index`: it describes them and contains all of them.
+- Select an om-cywin box in a patch and press **t**: the tutorial of that box opens (for the boxes covered so far).
+
+The patches are in `tutorials/` (import) and `resources/online/` (key t).
+
 ## Authors
 
 - Tomasz Cywiński - concept, the tension system, code
@@ -60,14 +71,13 @@ Note names follow the OpenMusic convention: C3 = MIDI 60 = 6000 midicents.
    `om-cywin-main` to **`om-cywin 1.0`**.
 2. Put the `om-cywin 1.0` folder in your OpenMusic libraries folder (e.g. `~/OM/Libraries/`) or add its parent folder
    to the library search paths in OM 8 preferences.
-3. Load the library from the Libraries menu (or in a patch). The first load compiles the sources.
+3. Load the library from the Libraries menu (or in a patch).
 
-**Compiled on load.** The loader (`om-cywin.lisp`) does not just read the Lisp sources: it calls
-`compile&load` on each file, so OpenMusic compiles it to native code (a fasl file next to the source)
-and loads that. Compiled functions evaluate much faster than interpreted ones - this matters in loops
-over long note lists, matrices and audio analysis. The compiler is built into OpenMusic, so no separate
-LispWorks licence is needed. A file is recompiled only when its source has changed; the first load
-therefore takes a little longer, later loads are quick.
+**Compiled on load.** The loader (`om-cywin.lisp`) reads the Lisp sources and then compiles every definition
+in memory with the compiler built into OpenMusic (about 500 definitions in a fraction of a second), so the
+functions run as native code, not interpreted - this matters in loops over long note lists, matrices and audio
+analysis. No files are written and no separate LispWorks licence is needed. Patches and Lisp functions in
+patches are compiled automatically too.
 
 Requirements: OpenMusic 8.
 
