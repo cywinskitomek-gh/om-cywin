@@ -98,7 +98,7 @@ Notes are lnotes: (midic onset dur vel offset chan legato).<br>
 <br>
 Each channel of &lt;lnotes-1&gt; is analysed separately. The channels of &lt;lnotes-2&gt; do not matter: it is treated as one channel and a pitch available several times counts once.<br>
 <br>
-A chord (notes of one channel of &lt;lnotes-1&gt; with the same onset and duration) keeps its number of pitches: different pitches of the chord always get different pitches of &lt;lnotes-2&gt;, chosen so that the sum of distances is the smallest. When &lt;lnotes-2&gt; has fewer pitches sounding during the chord than the chord has, the remaining notes get NIL and a warning is printed in the Listener.<br>
+An lnotes (notes of one channel of &lt;lnotes-1&gt; with the same onset and duration) keeps its number of pitches: different pitches of the lnotes always get different pitches of &lt;lnotes-2&gt;, chosen so that the sum of distances is the smallest. When &lt;lnotes-2&gt; has fewer pitches sounding during the lnotes than the lnotes has, the remaining notes get NIL and a warning is printed in the Listener.<br>
 <br>
 Output 1: the notes of &lt;lnotes-1&gt;, in the same order, with the new pitch; all other parameters (onset, dur, vel, offset, chan, legato) are kept. NIL when no pitch was found.<br>
 Output 2: list of differences in midicents (new pitch minus old pitch; NIL when no pitch was found).<br>

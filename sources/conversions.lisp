@@ -1037,7 +1037,7 @@ NIL (with a message in the Listener) if no set exists."
         (dolist (r required)
           (let ((j (position r mt :test #'=)))
             (unless j
-              (om-print (format nil "tension-key-sets+: required note ~D not available (not in chord of tension ~D, outside group range or forbidden)"
+              (om-print (format nil "tension-key-sets+: required note ~D not available (not in the list of midic of tension ~D, outside group range or forbidden)"
                                 r tension))
               (return-from tks nil))
             (setf rmask (logior rmask (ash 1 j)))))
@@ -1177,7 +1177,7 @@ Empty inputs are ignored. Works also on results of tension-to-lmidic etc."
         (r-min (and range (list-min range)))
         (r-max (and range (list-max range))))
     (when (and max-leap (null prev))
-      (om-print "filter-key-sets: max-leap ignored (no previous chord)"))
+      (om-print "filter-key-sets: max-leap ignored (no previous list of midic)"))
     (remove-if-not
      #'(lambda (s)
          (and s
@@ -1231,9 +1231,9 @@ of notes differs, voices of the smaller list may split/merge.
                  #'(lambda (sc) (list (first sc) (second sc) (third sc)))))))
 
     (when (and (string= crit "VOICE-LEADING") (null prev))
-      (om-print "rank-key-sets: no previous chord, sorted by span"))
+      (om-print "rank-key-sets: no previous list of midic, sorted by span"))
     (when (and (string= crit "CENTER") (null center))
-      (om-print "rank-key-sets: no center and no previous chord, sorted by span"))
+      (om-print "rank-key-sets: no center and no previous list of midic, sorted by span"))
 
     (labels ((key< (ka kb)
                ;; NIL w kluczu = brak danych, traktowane jako rownosc
@@ -1410,7 +1410,7 @@ One message 'no path' is expected (check: max-leap 600)."
         (max 0 (min 127 (round (* 127 (+ 1 (/ db range-db)))))))))
 
 (defun sonogram-notes (grid midics times range-db min-vel)   ; ukryj
-  "Chords, onsets (ms) and velocities; skips notes below MIN-VEL and empty windows."
+  "Lists of midic, onsets (ms) and velocities; skips notes below MIN-VEL and empty windows."
   (let ((amax (reduce #'max (mapcar #'(lambda (fr) (reduce #'max fr :initial-value 0)) grid)
                       :initial-value 0))
         chords onsets vels)
@@ -1467,7 +1467,7 @@ Velocity is computed in decibels: the loudest component in the whole sound = 127
 ; (matryca liczona raz i pamietana - spiral-matrix).
 
 (defun sound-chord-tension (chord matrix)   ; ukryj
-  "The smallest tension (matrix index) whose set contains all notes of CHORD; NIL when none."
+  "The smallest tension (matrix index) whose list of midic contains all notes of CHORD; NIL when none."
   (loop for m in matrix
         for i from 0
         when (subsetp chord m :test #'=)
@@ -1507,7 +1507,7 @@ leakage give dense lists of midic with very high tension."
                             (sound-chord-tension c matrix)))))))
 
 (defun sound->tensions-test ()   ; ukryj
-  "Fifth C3-G3 (6000 6700) in pure sines, 1 s: chords, onsets, durations and tension
+  "Fifth C3-G3 (6000 6700) in pure sines, 1 s: lists of midic, onsets, durations and tension
 consistent with lmidic-to-tension."
   (let* ((cs (make-instance 'chord-seq :lmidic '((6000 6700)) :lonset '(0)
                                        :ldur '((1000 1000)) :lvel '((127 127))))
@@ -1515,8 +1515,8 @@ consistent with lmidic-to-tension."
          (res (sound->tensions snd 125 '(5000 8000) :min-vel 100))
          (ref (lmidic-to-tension '(6000 6700) 2 3 '(2100 10800)))
          (checks
-           (list (list "number of chords" (= (length res) 8))
-                 (list "chords" (every #'(lambda (r) (equal (first r) '(6000 6700))) res))
+           (list (list "number of lists of midic" (= (length res) 8))
+                 (list "lists of midic" (every #'(lambda (r) (equal (first r) '(6000 6700))) res))
                  (list "onsets" (equal (mapcar #'second res) '(0 125 250 375 500 625 750 875)))
                  (list "durations" (every #'(lambda (r) (equal (third r) '(125 125))) res))
                  (list "velocity" (every #'(lambda (r) (every #'(lambda (v) (>= v 120)) (fourth r))) res))

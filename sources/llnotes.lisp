@@ -121,7 +121,7 @@
 
 
 (defmethod! cut-n-llnotes-from ((llnotes list) (from-chord integer) (how-many integer) (gcd-lnotes-dur number))
-  :doc "Cuts <how-many> chords starting from chord <from-chord> from every lnotes in llnotes (grid of <gcd-lnotes-dur> ms)."
+  :doc "Cuts <how-many> lnotes starting from lnotes <from-chord> from every lnotes in llnotes (grid of <gcd-lnotes-dur> ms)."
 
      :initvals '(nil 1 16 125)
      :icon 9101

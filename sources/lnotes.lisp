@@ -28,7 +28,7 @@
 
 	:initvals '(nil)
 	:icon 9100
-	:doc "Returns lnotes with lonset shifted so that the first chord starts at 0 ms."
+	:doc "Returns lnotes with lonset shifted so that the first lnotes starts at 0 ms."
 	
   (shift-lnotes-lonset lnotes (- (list-min (second (mat-trans lnotes)))))
 	
@@ -37,7 +37,7 @@
 ;==================================================
 
 (defmethod! cut-n-lnotes-from ((lnotes list) (from-chord integer) (n integer) (gcd-lnotes-dur number))
-  :doc "Cuts <n> chords from lnotes starting from chord <from-chord> (chords on a grid of <gcd-lnotes-dur> ms); notes crossing the borders are shortened."
+  :doc "Cuts <n> lnotes from lnotes starting from lnotes <from-chord> (lnotes on a grid of <gcd-lnotes-dur> ms); notes crossing the borders are shortened."
 
      :initvals '(nil 1 16 125)
      :icon 9100
@@ -606,7 +606,7 @@
 )
 
 (defun list-lnotes-by-lonset (lnotes)
-  "Groups lnotes by onset: a list of chords (lnotes with the same onset), sorted by pitch."
+  "Groups lnotes by onset: a list of lnotes, sorted by pitch."
 
   (loop for onset in (get-lnotes-lonset-no-duplicates lnotes)
         collect (sort (remove onset lnotes :test #'/= :key #'second) #'< :key #'first))
@@ -1240,7 +1240,7 @@
 )
 
 (defmethod! consolidate-lnotes-notes ((lnotes list))
-  :doc "Merges notes with the same onset into chords: one entry per onset with lists of pitches, durations, velocities etc."
+  :doc "Merges notes with the same onset into lnotes: one entry per onset with lists of pitches, durations, velocities etc."
 
      :initvals '(nil)
      :icon 9100
@@ -1653,7 +1653,7 @@
 )
 
 (defun lnotes-match-chord (a b mode)   ; ukryj
-  "A = pitches of a chord, B = available pitches, both sorted ascending, without duplicates.
+  "A = pitches of an lnotes, B = available pitches, both sorted ascending, without duplicates.
 Returns a list with one element per pitch of A: the pitch of B assigned to it or NIL.
 Every pitch of B is used at most once, as many pitches of A as possible get a pitch,
 and the sum of distances is the smallest possible. MODE (:down :up :random) decides at a tie."
@@ -1726,7 +1726,7 @@ Notes are lnotes: (midic onset dur vel offset chan legato).
 
 Each channel of <lnotes-1> is analysed separately. The channels of <lnotes-2> do not matter: it is treated as one channel and a pitch available several times counts once.
 
-A chord (notes of one channel of <lnotes-1> with the same onset and duration) keeps its number of pitches: different pitches of the chord always get different pitches of <lnotes-2>, chosen so that the sum of distances is the smallest. When <lnotes-2> has fewer pitches sounding during the chord than the chord has, the remaining notes get NIL and a warning is printed in the Listener.
+An lnotes (notes of one channel of <lnotes-1> with the same onset and duration) keeps its number of pitches: different pitches of the lnotes always get different pitches of <lnotes-2>, chosen so that the sum of distances is the smallest. When <lnotes-2> has fewer pitches sounding during the lnotes than the lnotes has, the remaining notes get NIL and a warning is printed in the Listener.
 
 Output 1: the notes of <lnotes-1>, in the same order, with the new pitch; all other parameters (onset, dur, vel, offset, chan, legato) are kept. NIL when no pitch was found.
 Output 2: list of differences in midicents (new pitch minus old pitch; NIL when no pitch was found).
@@ -1762,7 +1762,7 @@ Output 2: list of differences in midicents (new pitch minus old pitch; NIL when 
         (push (if new-midic (cons new-midic (copy-list (rest note))) nil) found)
         (push (if new-midic (- new-midic (first note)) nil) diffs)))
     (when (> n-missing 0)
-      (om-print (format nil "lnotes-find-closest: ~A pitch(es) got NIL - a chord of lnotes-1 has more pitches than lnotes-2 has during this chord" n-missing)))
+      (om-print (format nil "lnotes-find-closest: ~A pitch(es) got NIL - an lnotes of lnotes-1 has more pitches than lnotes-2 has during it" n-missing)))
     (values (nreverse found) (nreverse diffs)))
 )
 
