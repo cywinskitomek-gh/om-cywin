@@ -298,8 +298,6 @@
         list-lnotes-by-lchan
         list-lnotes-by-lmidic
         list-lnotes-by-lonset
-        list-lnotes-by-streams
-        list-lnotes-by-streams-choir
         lnotes-band-midic-filter
         lnotes-cb-range-filter
         lnotes-delete-overlaps
