@@ -534,7 +534,7 @@
 )
 
 (defmethod! divide-lnotes-duration-by-lonset ((lnotes list) (lonset list))
-  :doc "Splits the notes of lnotes at the given onsets <lonset>."
+  :doc "Splits the notes of lnotes at the given onsets <lonset>; only the time from the first to the last value of <lonset> is kept (give the end as the last value)."
 
             :initvals '(nil '(0 125 250 300))
             :icon 9100
@@ -573,7 +573,7 @@
 )
 
 (defmethod! divide-lnotes-duration-dur-min-ceiling ((lnotes list) (dur-min number))
-  :doc "Splits every note into repeated notes of duration <dur-min> ms (durations rounded up)."
+  :doc "Splits every note into repeated notes of duration <dur-min> ms (durations rounded up, onsets rounded to whole ms)."
 
             :initvals '(nil 125)
             :icon 9100
@@ -584,7 +584,7 @@
                              (loop for i from 0 to n-div
                                    collect (list
                                             (first note)
-                                            (+ (* i dur-min) (second note))
+                                            (round (+ (* i dur-min) (second note)))
                                             (ceiling dur-min)
                                             (fourth note)
                                             (fifth note)
