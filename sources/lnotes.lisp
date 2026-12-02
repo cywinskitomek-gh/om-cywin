@@ -1567,7 +1567,7 @@
            do (setq lnotes (rotate lnotes (om-random 0 (1- (length lnotes)))))
               (push (pop lnotes) temp-lnotes))
 
-     (append lnotes (tie-lnotes temp-lnotes vel-toler)))
+     (sort (append lnotes (tie-lnotes temp-lnotes vel-toler)) #'< :key #'second))
      
 )
 
