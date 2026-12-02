@@ -335,7 +335,8 @@
         (velocities (get-lnotes-lvel-no-duplicates lnotes))
         )
 
-  (setf bpf-temp (bpf-scale bpf :x1 (list-minimum lonset) :x2 (list-maximum lonset) :y1 (om-round (/ min (list-maximum velocities)) 10 1) :y2 (om-round (/ max (list-maximum velocities)) 10 1)))
+  (let ((bpf-temp (bpf-scale (simple-bpf-from-list (x-points bpf) (y-points bpf) 'bpf 10)   ; own precision, independent of the decimals of <bpf>
+                             :x1 (list-minimum lonset) :x2 (list-maximum lonset) :y1 (om-round (/ min (list-maximum velocities)) 10 1) :y2 (om-round (/ max (list-maximum velocities)) 10 1))))
 
   (little-bpf bpf-temp)
 	
@@ -350,7 +351,7 @@
                      (fifth dlnotes)
                      (sixth dlnotes)
                      (seventh dlnotes)))
-                lnotes)
+                lnotes))
 
     )
 )
