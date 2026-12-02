@@ -253,7 +253,7 @@
 
 
 (defmethod! scale-lnotes-velocity ((lnotes list) (in-maxout number) (exponent number))
-  :doc "Scales velocities from 0..<in-maxout> to 0..127 with the exponent <exponent>."
+  :doc "Scales velocities from 0..127 to 0..<in-maxout> with the exponent <exponent>."
 
             :initvals '(nil 79 1.0)
             :icon 9100
@@ -273,7 +273,7 @@
 )
 
 (defmethod! scale-lnotes-velocity-2 ((lnotes list) (in-minout number) (in-maxout number) (exponent number))
-  :doc "Scales velocities from <in-minout>..<in-maxout> to 0..127 with the exponent <exponent>."
+  :doc "Scales velocities from 0..127 to <in-minout>..<in-maxout> with the exponent <exponent>."
 
             :initvals '(nil 10 79 1.0)
             :icon 9100
@@ -293,7 +293,7 @@
 )
 
 (defmethod! scale-lnotes-velocity-3 ((lnotes list) (in-minout number) (in-maxout number) (exponent number) (minin number) (maxin number))
-  :doc "Scales velocities from <in-minout>..<in-maxout> to <minin>..<maxin> with the exponent <exponent>."
+  :doc "Scales velocities from <minin>..<maxin> to <in-minout>..<in-maxout> with the exponent <exponent>."
 
             :initvals '(nil 10 79 1.0 0 127)
             :icon 9100
@@ -313,7 +313,7 @@
 )
 
 (defmethod! scale-lnotes-velocity-3a ((lnotes list) (in-minout number) (in-maxout number) (exponent number))
-  :doc "Scales velocities from <in-minout>..<in-maxout> to the current velocity range of lnotes with the exponent <exponent>."
+  :doc "Scales velocities from the current velocity range of lnotes to <in-minout>..<in-maxout> with the exponent <exponent>."
 
             :initvals '(nil 10 79 1.0)
             :icon 9100

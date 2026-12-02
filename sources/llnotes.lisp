@@ -21,7 +21,7 @@
 )
 
 (defmethod! scale-llnotes-velocity ((llnotes list) (maxout integer) (expotent number))
-  :doc "Scales the velocities of llnotes to 0..<maxout> with the exponent <expotent> (common scale for all lnotes)."
+  :doc "Scales the velocities of every lnotes from its own lowest..highest velocity to <minout>..<maxout> with the exponent <expotent>; minout = maxout x the lowest / the highest velocity of all llnotes."
 
             :initvals '(nil 79 1.0)
             :icon 9101
