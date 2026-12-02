@@ -1,5 +1,5 @@
-; OM File Header - Saved 2026/12/01 20:13:24
-; (8.0 :patc (om-make-point 270 261) (om-make-point 50 50) (om-make-point 1220 890) "om-cywin tutorial 42: sound -> chord-seq and tensions" 183 0 nil "2026/12/01 20:13:24")
+; OM File Header - Saved 2026/12/02 17:06:30
+; (8.0 :patc (om-make-point 270 261) (om-make-point 50 50) (om-make-point 1220 890) "om-cywin tutorial 42: sound -> chord-seq and tensions" 183 0 nil nil)
 ; End File Header
 ; External resources 
 ; (list (list (quote :sound) "#P\"../out-files/chseq-to-sound_test.wav\""))

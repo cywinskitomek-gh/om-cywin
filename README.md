@@ -50,7 +50,9 @@ Note names follow the OpenMusic convention: C3 = MIDI 60 = 6000 midicents.
 ## Tutorials
 
 Tutorial patches with working examples, one for each group of boxes. The first ones came with version 1.0.017:
-`01-lnotes`, `31-tension`, `42-sound-to-notes`, `52-charts`, `55-pic-digits`; more will follow.
+`01-lnotes`, `31-tension`, `42-sound-to-notes`, `52-charts`, `55-pic-digits`. Version 1.0.018 added
+`02-lnotes-time`, `03-lnotes-articulation`, `04-lnotes-velocity`, `05-lnotes-filters`, `06-lnotes-quantize`;
+more will follow.
 
 - **Help > Import Tutorials Patches... > Libraries > om-cywin** copies them into your workspace.
   Start with `00-index`: it describes them and contains all of them.
