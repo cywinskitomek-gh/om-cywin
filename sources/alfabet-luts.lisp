@@ -179,8 +179,12 @@ Returns (values r g b)."
 ;;; --------------------------- zapis tablic ----------------------------------
 
 (defun ensure-slash (dir)   ; ukryj
+  ;; directory string with a separator at the end; / and \ both count (Windows), "" does not fail
   (let ((s (namestring dir)))
-    (if (char= (char s (1- (length s))) #\/) s (concatenate 'string s "/"))))
+    (if (and (plusp (length s))
+             (member (char s (1- (length s))) '(#\/ #\\)))
+        s
+        (concatenate 'string s "/"))))
 
 (defmethod! make-alfabet-luts ((directory string) &rest grade-args
                           &key (size 65) (name "kino_HLG_pelna_ekspozycja")
@@ -206,8 +210,10 @@ Other parameters as in ALFABET-GRADE. Returns the list of created files."
           for k from 0
           when (or (null only) (member letter only :test #'string-equal))
             do (let* ((c (letter-center k))
-                      (path (format nil "~aAlfabetTorunski_~a_~2,'0d_~a.cube"
-                                    dir name (1+ k) letter)))
+                      (path (namestring   ; merge-pathnames: the system's own separators
+                             (merge-pathnames
+                              (format nil "AlfabetTorunski_~a_~2,'0d_~a.cube" name (1+ k) letter)
+                              dir))))
                  (with-open-file (out path :direction :output
                                            :if-exists :supersede
                                            :if-does-not-exist :create)
