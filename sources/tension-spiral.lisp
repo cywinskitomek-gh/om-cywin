@@ -260,7 +260,58 @@ Returns the chosen notes in ascending order. n >= number of notes = all."
              (z (* (sqrt (* -2d0 (log u1))) (cos (* 2d0 pi u2)))))
         (max (- width) (min width (round (* z k width)))))))
 
-(defmethod! pick-pole-tension ((poles list) &key (weights '(1 0.7)) (width 3) (offset nil) (offset-sigma 0.5) (tmin 0) (tmax 285))
+;;; Dozwolone tension (klucze :tensions i :pattern w pick-pole-tension, pole-chord, pole-chord-seq).
+
+(defun tension-pattern-random (o)   ; ukryj
+  "Random pattern: positive steps adding up to 7 + 12*i, i random 0..k, k random 0..<o>; steps in random order."
+  (let* ((k (random (1+ (max 0 (round o)))))
+         (n (+ 7 (* 12 (random (1+ k)))))
+         (steps (loop with sum = 0 while (< sum n)
+                      collect (let ((x (1+ (random (- n sum))))) (incf sum x) x))))
+    (loop for i from (1- (length steps)) downto 1
+          do (rotatef (nth i steps) (nth (random (1+ i)) steps)))
+    steps))
+
+(defun resolve-tension-pattern (pattern)   ; ukryj
+  "nil, a list of steps, :random or (:random o) -> nil or a list of positive steps (a random one is printed)."
+  (cond ((null pattern) nil)
+        ((or (eq pattern :random) (and (consp pattern) (eq (first pattern) :random)))
+         (let ((pat (tension-pattern-random (if (consp pattern) (or (second pattern) 1) 1))))
+           (om-print (format nil "~a (sum ~a)" pat (reduce #'+ pat)) "tension pattern:")
+           pat))
+        ((consp pattern)
+         (let ((pat (remove-if-not #'(lambda (x) (> x 0)) (mapcar #'round (remove-if-not #'numberp pattern)))))
+           (or pat (progn (om-print "only positive numbers count - pattern ignored" "tension pattern:") nil))))
+        (t nil)))
+
+(defun tension-pattern-set (anchor pattern tmin tmax)   ; ukryj
+  "Tensions anchor + k*S + c in tmin..tmax (S = sum of the steps, c = 0, p1, p1+p2, ...), sorted."
+  (let* ((sum (reduce #'+ pattern))
+         (cs (loop with acc = 0 for x in pattern collect acc do (incf acc x)))
+         (start (- anchor (* sum (ceiling (- anchor tmin) sum)))))
+    (sort (remove-duplicates
+           (loop for base from start to tmax by sum
+                 append (loop for c in cs for x = (+ base c) when (<= tmin x tmax) collect x)))
+          #'<)))
+
+(defun nearest-tension (l x)   ; ukryj
+  "Element of L nearest to X (the first one when two are equally near)."
+  (reduce #'(lambda (a b) (if (< (abs (- b x)) (abs (- a x))) b a)) l))
+
+(defun pick-allowed-tension (p width offset offset-sigma allowed tmin tmax)   ; ukryj
+  "A tension from ALLOWED (sorted) in the window p +/- width, chosen as by <offset>; nearest to p when none is in the window."
+  (let* ((lo (max tmin (- p width))) (hi (min tmax (+ p width)))
+         (cands (remove-if-not #'(lambda (x) (<= lo x hi)) allowed)))
+    (cond ((null cands) (nearest-tension allowed p))
+          ((numberp offset) (nearest-tension cands (+ p (* (max -1 (min 1 offset)) width))))
+          ((eq offset :gauss)
+           (let* ((sd (max 1d-6 (* (or offset-sigma 0.5) width)))
+                  (ws (mapcar #'(lambda (x) (exp (- (/ (* (- x p) (- x p)) (* 2 sd sd))))) cands)))
+             (if (every #'zerop ws) (nearest-tension cands p) (nth (spiral-pick-index ws) cands))))
+          (t (nth (random (length cands)) cands)))))
+
+(defmethod! pick-pole-tension ((poles list) &key (weights '(1 0.7)) (width 3) (offset nil) (offset-sigma 0.5) (tmin 0) (tmax 285)
+                                       (tensions nil) (pattern nil))
   :icon 9106
   :numouts 3
   :initvals '((113 179))
@@ -273,21 +324,38 @@ in the window pole +/- <width>.
 the result is clipped to the window, so the poles come up more often than the window edges);
 a number -1..1 - position in the window directly: -1 = pole - width, 0 = pole, 1 = pole + width
 (rounded to the nearest tension, values outside -1..1 clipped).
-The result is clipped to <tmin>..<tmax> (piano matrix: 0..285)."
+The result is clipped to <tmin>..<tmax> (piano matrix: 0..285).
+<tensions> - a list of allowed tensions: the tension is drawn only from those in the window
+(as chosen by <offset>; when none of them is in the window - the one nearest to the pole).
+<pattern> - steps between allowed tensions, repeated from the pole up and down, e.g. (2 1 4):
+pole, +2, +3, +7, +9, +10, +14 ... and -4, -5, -7 ...; :random - random steps adding up to 7 or 19,
+(:random o) - up to 7 + 12*o (the pattern is printed in the Listener).
+With both - the tensions of the pattern that are also in <tensions> (none - <tensions> alone)."
   (let* ((i (spiral-pick-index weights))
          (p (nth i poles))
-         (tt (max tmin (min tmax
-                            (+ p (cond ((numberp offset)
-                                        (round (* (max -1 (min 1 offset)) width)))
-                                       ((eq offset :gauss)
-                                        (spiral-gauss-offset width (or offset-sigma 0.5)))
-                                       (t (- (random (1+ (* 2 width))) width))))))))
+         (ts (when tensions
+               (sort (remove-duplicates (remove-if-not #'(lambda (x) (<= tmin x tmax))
+                                                       (mapcar #'round (remove-if-not #'numberp tensions))))
+                     #'<)))
+         (pat (resolve-tension-pattern pattern))
+         (ps (when pat (tension-pattern-set p pat tmin tmax)))
+         (allowed (cond ((and ts ps) (or (remove-if-not #'(lambda (x) (member x ts)) ps) ts))
+                        (t (or ts ps))))
+         (tt (if allowed
+                 (pick-allowed-tension p width offset offset-sigma allowed tmin tmax)
+                 (max tmin (min tmax
+                                (+ p (cond ((numberp offset)
+                                            (round (* (max -1 (min 1 offset)) width)))
+                                           ((eq offset :gauss)
+                                            (spiral-gauss-offset width (or offset-sigma 0.5)))
+                                           (t (- (random (1+ (* 2 width))) width)))))))))
     (values tt (1+ i) (- tt p))))
 
 (defmethod! pole-chord ((letter t) (n integer) &key (width 3) (offset nil) (offset-sigma 0.5) (pole-weights '(1 0.7))
                         (center 6000) (sigma 1200) (weights :normal) (band 1)
                         (lo 113) (hi 244) (direction 1) (model :circle) (needle :up) (turn nil) (align-hue nil)
-                        (toler 2) (n-harm 3) (range '(2100 10800)) (shift *spiral-shift*))
+                        (toler 2) (n-harm 3) (range '(2100 10800)) (shift *spiral-shift*)
+                        (tensions nil) (pattern nil))
   :icon 9106
   :numouts 4
   :initvals '("A" 5)
@@ -299,11 +367,13 @@ with register weights (<weights> :normal with <center> and <sigma>, :pascal or a
 Other inputs as in letter-tension-poles and set-matrix-lmidic.
 <offset> nil / :uniform = random tension in the window (uniform); :gauss = random, normal distribution
 around the pole (sigma = <offset-sigma> * width); a number -1..1 = position in the window (as in pick-pole-tension).
+<tensions> <pattern> - allowed tensions, as in pick-pole-tension.
 Call it in a loop (e.g. omloop, mapcar) to get a sequence of lists of midic."
   (let ((poles (letter-tension-poles letter :lo lo :hi hi :direction direction :model model
                                             :needle needle :turn turn :align-hue align-hue
                                             :toler toler :n-harm n-harm :range range :shift shift)))
-    (multiple-value-bind (tt pole off) (pick-pole-tension poles :weights pole-weights :width width :offset offset :offset-sigma offset-sigma)
+    (multiple-value-bind (tt pole off) (pick-pole-tension poles :weights pole-weights :width width :offset offset :offset-sigma offset-sigma
+                                                                 :tensions tensions :pattern pattern)
       (values (gauss-pick-pitches (nth tt (spiral-matrix toler n-harm range)) n
                                   :center center :sigma sigma :weights weights
                                   :band band)
@@ -344,7 +414,8 @@ Call it in a loop (e.g. omloop, mapcar) to get a sequence of lists of midic."
                             (pole-weight nil) (width 3) (offset nil) (offset-sigma 0.5) (weights :normal) (band 1)
                             (dur 1000) (vel 80)
                             (lo 113) (hi 244) (direction 1) (model :circle) (shift *spiral-shift*)
-                            (toler 2) (n-harm 3) (range '(2100 10800)))
+                            (toler 2) (n-harm 3) (range '(2100 10800))
+                            (tensions nil) (pattern nil))
   :icon 9106
   :numouts 3
   :initvals '("A" 16)
@@ -367,6 +438,9 @@ a number, list or BPF, default 0.5 - smaller = closer to the pole),
 <weights> :normal (Gaussian with center and sigma), :pascal or a list of weights - as in gauss-pick-pitches.
 Output 2: for bpc-lib - red center, orange band limits (center +/- band*sigma),
 blue notes. <band> as in gauss-pick-pitches (default 1).
+<tensions> <pattern> - the tensions are drawn only from a given set, as in pick-pole-tension
+(<tensions> - a list of allowed tensions, <pattern> - steps repeated from the pole, :random or (:random o));
+a random pattern is drawn once for the whole sequence and printed in the Listener.
 Output 3: a list (center sigma n notes-in-chord (band from to) (ambitus from to) weights tension pole offset)
 for every chord (n - requested, notes-in-chord - actual, may be fewer because of the band <band>;
 band - center +/- band*sigma, nil when band = nil; ambitus - the actual extreme notes of the chord;
@@ -390,6 +464,7 @@ weight of pole 1 (share, 0..1), center, sigma, n, offset (steps), velocity - pre
                          (spiral-param-list pole-weight n-chords))))
          (onsets (loop for i from 0 below n-chords collect (* i dur)))
          (vs (mapcar #'(lambda (v) (max 1 (min 127 (round v)))) (spiral-param-list vel n-chords)))
+         (pat (resolve-tension-pattern pattern))
          (chords nil) (full nil) (params nil) (offs nil))
     (loop for i from 0 below n-chords
           do (multiple-value-bind (ch tt pole off)
@@ -398,7 +473,8 @@ weight of pole 1 (share, 0..1), center, sigma, n, offset (steps), velocity - pre
                              :center (nth i cs) :sigma (nth i ss) :weights weights
                              :band band
                              :lo lo :hi hi :direction direction :model model :shift shift
-                             :toler toler :n-harm n-harm :range range)
+                             :toler toler :n-harm n-harm :range range
+                             :tensions tensions :pattern pat)
                (push ch chords)
                (push off offs)
                (push (copy-list (nth tt (spiral-matrix toler n-harm range))) full)
