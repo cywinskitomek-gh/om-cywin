@@ -266,6 +266,14 @@ P,UL,LI, TD {
 <td>&nbsp;</td>
 </tr>
 <tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>pattern-pole</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
 </table>
 </tr>
 <tr><td colspan=2>
@@ -288,6 +296,7 @@ blue notes. &lt;band&gt; as in gauss-pick-pitches (default 1).<br>
 &lt;tensions&gt; &lt;pattern&gt; - the tensions are drawn only from a given set, as in pick-pole-tension<br>
 (&lt;tensions&gt; - a list of allowed tensions, &lt;pattern&gt; - steps repeated from the pole, :random or (:random o));<br>
 a random pattern is drawn once for the whole sequence and printed in the Listener.<br>
+&lt;pattern-pole&gt; - the pattern counted from pole 1, pole 2 or (nil, default) the pole drawn for each chord.<br>
 Output 3: a list (center sigma n notes-in-chord (band from to) (ambitus from to) weights tension pole offset)<br>
 for every chord (n - requested, notes-in-chord - actual, may be fewer because of the band &lt;band&gt;;<br>
 band - center +/- band*sigma, nil when band = nil; ambitus - the actual extreme notes of the chord;<br>

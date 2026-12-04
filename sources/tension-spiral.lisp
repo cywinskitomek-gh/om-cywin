@@ -311,7 +311,7 @@ Returns the chosen notes in ascending order. n >= number of notes = all."
           (t (nth (random (length cands)) cands)))))
 
 (defmethod! pick-pole-tension ((poles list) &key (weights '(1 0.7)) (width 3) (offset nil) (offset-sigma 0.5) (tmin 0) (tmax 285)
-                                       (tensions nil) (pattern nil))
+                                       (tensions nil) (pattern nil) (pattern-pole nil))
   :icon 9106
   :numouts 3
   :initvals '((113 179))
@@ -330,7 +330,9 @@ The result is clipped to <tmin>..<tmax> (piano matrix: 0..285).
 <pattern> - steps between allowed tensions, repeated from the pole up and down, e.g. (2 1 4):
 pole, +2, +3, +7, +9, +10, +14 ... and -4, -5, -7 ...; :random - random steps adding up to 7 or 19,
 (:random o) - up to 7 + 12*o (the pattern is printed in the Listener).
-With both - the tensions of the pattern that are also in <tensions> (none - <tensions> alone)."
+With both - the tensions of the pattern that are also in <tensions> (none - <tensions> alone).
+<pattern-pole> - the pole the pattern is counted from: nil (default) - the pole drawn for this tension,
+1 - always pole 1, 2 - always pole 2."
   (let* ((i (spiral-pick-index weights))
          (p (nth i poles))
          (ts (when tensions
@@ -338,7 +340,8 @@ With both - the tensions of the pattern that are also in <tensions> (none - <ten
                                                        (mapcar #'round (remove-if-not #'numberp tensions))))
                      #'<)))
          (pat (resolve-tension-pattern pattern))
-         (ps (when pat (tension-pattern-set p pat tmin tmax)))
+         (ps (when pat (tension-pattern-set (case pattern-pole (1 (first poles)) (2 (or (second poles) p)) (t p))
+                                            pat tmin tmax)))
          (allowed (cond ((and ts ps) (or (remove-if-not #'(lambda (x) (member x ts)) ps) ts))
                         (t (or ts ps))))
          (tt (if allowed
@@ -355,7 +358,7 @@ With both - the tensions of the pattern that are also in <tensions> (none - <ten
                         (center 6000) (sigma 1200) (weights :normal) (band 1)
                         (lo 113) (hi 244) (direction 1) (model :circle) (needle :up) (turn nil) (align-hue nil)
                         (toler 2) (n-harm 3) (range '(2100 10800)) (shift *spiral-shift*)
-                        (tensions nil) (pattern nil))
+                        (tensions nil) (pattern nil) (pattern-pole nil))
   :icon 9106
   :numouts 4
   :initvals '("A" 5)
@@ -367,13 +370,13 @@ with register weights (<weights> :normal with <center> and <sigma>, :pascal or a
 Other inputs as in letter-tension-poles and set-matrix-lmidic.
 <offset> nil / :uniform = random tension in the window (uniform); :gauss = random, normal distribution
 around the pole (sigma = <offset-sigma> * width); a number -1..1 = position in the window (as in pick-pole-tension).
-<tensions> <pattern> - allowed tensions, as in pick-pole-tension.
+<tensions> <pattern> <pattern-pole> - allowed tensions, as in pick-pole-tension.
 Call it in a loop (e.g. omloop, mapcar) to get a sequence of lists of midic."
   (let ((poles (letter-tension-poles letter :lo lo :hi hi :direction direction :model model
                                             :needle needle :turn turn :align-hue align-hue
                                             :toler toler :n-harm n-harm :range range :shift shift)))
     (multiple-value-bind (tt pole off) (pick-pole-tension poles :weights pole-weights :width width :offset offset :offset-sigma offset-sigma
-                                                                 :tensions tensions :pattern pattern)
+                                                                 :tensions tensions :pattern pattern :pattern-pole pattern-pole)
       (values (gauss-pick-pitches (nth tt (spiral-matrix toler n-harm range)) n
                                   :center center :sigma sigma :weights weights
                                   :band band)
@@ -415,7 +418,7 @@ Call it in a loop (e.g. omloop, mapcar) to get a sequence of lists of midic."
                             (dur 1000) (vel 80)
                             (lo 113) (hi 244) (direction 1) (model :circle) (shift *spiral-shift*)
                             (toler 2) (n-harm 3) (range '(2100 10800))
-                            (tensions nil) (pattern nil))
+                            (tensions nil) (pattern nil) (pattern-pole nil))
   :icon 9106
   :numouts 3
   :initvals '("A" 16)
@@ -441,6 +444,7 @@ blue notes. <band> as in gauss-pick-pitches (default 1).
 <tensions> <pattern> - the tensions are drawn only from a given set, as in pick-pole-tension
 (<tensions> - a list of allowed tensions, <pattern> - steps repeated from the pole, :random or (:random o));
 a random pattern is drawn once for the whole sequence and printed in the Listener.
+<pattern-pole> - the pattern counted from pole 1, pole 2 or (nil, default) the pole drawn for each chord.
 Output 3: a list (center sigma n notes-in-chord (band from to) (ambitus from to) weights tension pole offset)
 for every chord (n - requested, notes-in-chord - actual, may be fewer because of the band <band>;
 band - center +/- band*sigma, nil when band = nil; ambitus - the actual extreme notes of the chord;
@@ -474,7 +478,7 @@ weight of pole 1 (share, 0..1), center, sigma, n, offset (steps), velocity - pre
                              :band band
                              :lo lo :hi hi :direction direction :model model :shift shift
                              :toler toler :n-harm n-harm :range range
-                             :tensions tensions :pattern pat)
+                             :tensions tensions :pattern pat :pattern-pole pattern-pole)
                (push ch chords)
                (push off offs)
                (push (copy-list (nth tt (spiral-matrix toler n-harm range))) full)
