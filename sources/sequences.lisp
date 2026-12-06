@@ -23,7 +23,7 @@
 )
 
 (defmethod! consolidate-chseq-notes ((chseq chord-seq))
-  :doc "Merges notes with the same onset of a chord-seq into chords."
+  :doc "Merges notes with the same onset of a chord-seq into chords; every chord gets the duration of its first note and the mean velocity of its notes."
 
      :initvals '(nil)
      :icon 9102
@@ -162,17 +162,21 @@
             :icon 9102
             :doc "Returns the sequence reversed in time (retrograde)."
 	
-            (let* ((self (separate-chseq-notes self)))
+            (let* ((self (separate-chseq-notes self))
+                   (ends (om+ (flat (lonset self)) (flat (ldur self))))
+                   (onsets (om- (list-max ends) ends))
+                   ;; one entry per note, sorted by the new onset
+                   (notes (stable-sort (mapcar #'list onsets (lmidic self) (ldur self) (lvel self)
+                                               (loffset self) (lchan self))
+                                       #'< :key #'first)))
 
               (make-instance 'chord-seq
-                             :lmidic (lmidic self)
-                             :lonset
-                             (let ((new-onset-rev (om+ (flat (lonset self)) (flat (ldur self)))))
-                               (om- (list-max new-onset-rev) new-onset-rev))
-                             :ldur (ldur self)
-                             :lvel (lvel self)
-                             :loffset (loffset self)
-                             :lchan (lchan self)
+                             :lmidic (mapcar #'second notes)
+                             :lonset (mapcar #'first notes)
+                             :ldur (mapcar #'third notes)
+                             :lvel (mapcar #'fourth notes)
+                             :loffset (mapcar #'fifth notes)
+                             :lchan (mapcar #'sixth notes)
                              :legato (legato self)
                              )
               )
@@ -314,9 +318,9 @@
 
             :initvals '(nil)
             :icon 9102
-            :doc "Returns the list of lonset without duplicates."           
+            :doc "Returns the onsets of the chords without duplicates, sorted (without the end time that a chord-seq keeps after the last chord)."           
 
-            (sort (remove-duplicates (lonset self)) #'<)
+            (get-lnotes-lonset-no-duplicates (chseq-to-lnotes self))
 
 )
 

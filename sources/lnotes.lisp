@@ -1091,7 +1091,7 @@
 )
 
 (defmethod! consolidate-lnotes-notes ((lnotes list))
-  :doc "Merges notes with the same onset into lnotes: one entry per onset with lists of pitches, durations, velocities etc."
+  :doc "Merges notes with the same onset into one entry: (list of pitches, onset, duration of the first note, mean velocity, offset, channel and legato of the first note)."
 
      :initvals '(nil)
      :icon 9100
