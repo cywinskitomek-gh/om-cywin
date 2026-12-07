@@ -1156,3 +1156,8 @@ Inverse of hex->rgb."
 (defmethod special-name-for-tutorial ((self (eql 'get-gcd-seq-ldur))) "09-chord-seq")
 (defmethod special-name-for-tutorial ((self (eql 'get-seq-lonset-no-duplicates))) "09-chord-seq")
 (defmethod special-name-for-tutorial ((self (eql 'chseq-from-text))) "09-chord-seq")
+(defmethod special-name-for-tutorial ((self (eql 'pick-pole-tension))) "72-alfabet-chords")
+(defmethod special-name-for-tutorial ((self (eql 'pole-chord))) "72-alfabet-chords")
+(defmethod special-name-for-tutorial ((self (eql 'pole-chord-seq))) "72-alfabet-chords")
+(defmethod special-name-for-tutorial ((self (eql 'chseq->tension-text))) "72-alfabet-chords")
+(defmethod special-name-for-tutorial ((self (eql 'tension-text->list))) "72-alfabet-chords")
