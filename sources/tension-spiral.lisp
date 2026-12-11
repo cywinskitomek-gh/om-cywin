@@ -105,11 +105,12 @@ the segment, -1 = down. A tension outside the segment wraps around the wheel.
                                   (model :circle) (needle :up) (turn nil) (align-hue nil)
                                   (toler 2) (n-harm 3) (range '(2100 10800)) (shift *spiral-shift*))
   :icon 9106
-  :numouts 4
+  :numouts 5
   :initvals '("A")
   :indoc '("letter (e.g. \"A\", \"S\", \"Z\") or a list of letters")
   :outdoc '("tension poles (pole-1 pole-2)" "pole weights" "pole hues in degrees"
-            "matrix notes for the poles (midicents)")
+            "matrix notes for the poles (midicents)"
+            "poles on all floors of the spiral ((pole-1 ...) (pole-2 ...))")
   :doc "Compass needle of a letter on the tension wheel <lo>..<hi> (default 113..244 = 132 points, letters evenly every 6 steps; landmarks
 from the matrix: first pentatonic 113, first cluster 246 in C3-B3).
 Pole 1 (the arrowhead) lies under the letter's hue, pole 2 opposite (hue + 180 deg.), always
@@ -126,6 +127,8 @@ Then direction and model do not matter. E.g. for 118..237: A 118 -> 178, B 232 -
 <toler> <n-harm> <range> - as in set-matrix-lmidic.
 <shift> - integer added to the poles (om+), default *spiral-shift* (0); the matrix notes
 are taken for the shifted poles, hues unchanged.
+Output 5: every pole on all floors of the spiral - the pole + k*132 (132 = 11 octaves of the fundamental:
+the same letter and hue) within the matrix (0..285 for the piano), e.g. S -> ((83 215) (17 149 281)).
 For a list of letters every output is a list of results."
   (if (and (listp letter) letter)
       (let ((r (mapcar #'(lambda (l)
@@ -134,7 +137,7 @@ For a list of letters every output is a list of results."
                                                     :model model :needle needle :turn turn :align-hue align-hue
                                                     :toler toler :n-harm n-harm :range range :shift shift)))
                        letter)))
-        (values (mapcar #'first r) (mapcar #'second r) (mapcar #'third r) (mapcar #'fourth r)))
+        (values (mapcar #'first r) (mapcar #'second r) (mapcar #'third r) (mapcar #'fourth r) (mapcar #'fifth r)))
       (let* ((k (spiral-letter-index letter))
              (poles (mapcar #'(lambda (p) (+ p shift))
                             (spiral-letter-poles-raw k lo hi direction model needle turn align-hue)))
@@ -143,7 +146,8 @@ For a list of letters every output is a list of results."
         (values poles
                 weights
                 (list h (mod (+ h 180d0) 360d0))
-                (mapcar #'(lambda (p) (copy-list (nth p matrix))) poles)))))
+                (mapcar #'(lambda (p) (copy-list (nth p matrix))) poles)
+                (mapcar #'(lambda (p) (spiral-floor-tensions p 0 (1- (length matrix)))) poles)))))
 
 (defmethod! spiral-letters-table (&key (lo 113) (hi 244) (direction 1) (model :circle) (needle :up) (turn nil) (align-hue nil) (shift *spiral-shift*))
   :icon 9106
@@ -310,8 +314,59 @@ Returns the chosen notes in ascending order. n >= number of notes = all."
              (if (every #'zerop ws) (nearest-tension cands p) (nth (spiral-pick-index ws) cands))))
           (t (nth (random (length cands)) cands)))))
 
+;;; Pietra spirali (od 11.12.2026): co 132 tension (fundament o 11 oktaw wyzej lub nizej) spirala
+;;; wraca do tej samej litery i barwy. Klucz :floors w pick-pole-tension, pole-chord, pole-chord-seq:
+;;; nil = tylko podane bieguny (jak dawniej); t = kazde pietro bieguna w tmin..tmax, wagi rowne;
+;;; BPF albo dwie listy jak w BPF ((tension ...) (waga ...)) = waga pietra wg wysokosci tension.
+;;; Hierarchia wag: najpierw biegun (wagi biegunow bez zmian), potem pietro tego bieguna.
+
+(defparameter *spiral-floor-step* 132)   ; 11 oktaw: ta sama litera i barwa pietro wyzej
+
+(defun spiral-floor-tensions (p tmin tmax)   ; ukryj
+  "All tensions P + k*132 (floors of the spiral) in TMIN..TMAX, ascending."
+  (let ((n *spiral-floor-step*))
+    (loop for x from (- p (* n (floor (- p tmin) n))) to tmax by n
+          when (>= x tmin) collect x)))
+
+(defun spiral-curve-at (curve x)   ; ukryj
+  "Value of CURVE at X: a BPF or two lists as in a BPF ((x ...) (y ...)), x = tension; linear, constant beyond the ends."
+  (let ((pts (if (typep curve 'bpf)
+                 (mapcar #'list (x-points curve) (y-points curve))
+                 (sort (mapcar #'list (first curve) (second curve)) #'< :key #'first))))
+    (cond ((null pts) 1)
+          ((<= x (first (first pts))) (second (first pts)))
+          (t (loop for (a b) on pts
+                   when (and b (<= x (first b)))
+                     return (let ((x1 (first a)) (x2 (first b)) (y1 (second a)) (y2 (second b)))
+                              (if (= x1 x2) y2 (+ y1 (* (- y2 y1) (/ (- x x1) (float (- x2 x1)))))))
+                   finally (return (second (car (last pts)))))))))
+
+(defun spiral-floor-weights (floor-list floors)   ; ukryj
+  "Weights of the floors FLOOR-LIST: FLOORS t = all 1, a BPF or two lists ((x ...) (y ...)) = the curve value (negative = 0)."
+  (if (eq floors t)
+      (make-list (length floor-list) :initial-element 1)
+      (mapcar #'(lambda (x) (max 0 (spiral-curve-at floors x))) floor-list)))
+
+(defun spiral-floor-pole-weights (poles weights floors tmin tmax)   ; ukryj
+  "Pole weights with FLOORS: a pole with no floor of non-zero weight in TMIN..TMAX gets 0;
+when no pole is left, WEIGHTS unchanged."
+  (let ((ws (loop for p in poles
+                  for w in weights
+                  collect (let ((fl (spiral-floor-tensions p tmin tmax)))
+                            (if (and fl (some #'plusp (spiral-floor-weights fl floors))) w 0)))))
+    (if (some #'plusp ws) ws weights)))
+
+(defun spiral-pick-floor (p floors tmin tmax)   ; ukryj
+  "A floor of the pole P (P + k*132 in TMIN..TMAX) drawn with the floor weights; P when no floor fits,
+equal weights when all are 0."
+  (let ((fl (spiral-floor-tensions p tmin tmax)))
+    (cond ((null fl) p)
+          ((null (cdr fl)) (first fl))
+          (t (let ((ws (spiral-floor-weights fl floors)))
+               (nth (if (some #'plusp ws) (spiral-pick-index ws) (random (length fl))) fl))))))
+
 (defmethod! pick-pole-tension ((poles list) &key (weights '(1 0.7)) (width 3) (offset nil) (offset-sigma 0.5) (tmin 0) (tmax 285)
-                                       (tensions nil) (pattern nil) (pattern-pole nil))
+                                       (tensions nil) (pattern nil) (pattern-pole nil) (floors nil))
   :icon 9106
   :numouts 3
   :initvals '((113 179))
@@ -332,15 +387,24 @@ pole, +2, +3, +7, +9, +10, +14 ... and -4, -5, -7 ...; :random - random steps ad
 (:random o) - up to 7 + 12*o (the pattern is printed in the Listener).
 With both - the tensions of the pattern that are also in <tensions> (none - <tensions> alone).
 <pattern-pole> - the pole the pattern is counted from: nil (default) - the pole drawn for this tension,
-1 - always pole 1, 2 - always pole 2."
-  (let* ((i (spiral-pick-index weights))
-         (p (nth i poles))
+1 - always pole 1, 2 - always pole 2 (with <floors> - its floor nearest to the drawn one).
+<floors> - floors of the spiral (pole + k*132: the same letter and hue, the fundamental 11 octaves higher or lower):
+nil (default) - only the given poles; t - every floor of the drawn pole within <tmin>..<tmax>, equal weights;
+a BPF (x = tension, y = weight) or two lists as in a BPF ((tension ...) (weight ...)) - the weight of a floor
+read from the curve at its tension (linear, constant beyond the ends), e.g. ((0 285) (1 3)) - higher floors more often.
+Hierarchy: first the pole (with <weights>), then one of its floors - the floors share the weight of their pole,
+e.g. S (215 149) with t: 83 and 215 - 1/2 each of pole 1, 17, 149, 281 - 1/3 each of pole 2.
+A pole whose floors all have weight 0 is not drawn. The offset (output 3) is counted from the pole on its floor."
+  (let* ((i (spiral-pick-index (if floors (spiral-floor-pole-weights poles weights floors tmin tmax) weights)))
+         (p (if floors (spiral-pick-floor (nth i poles) floors tmin tmax) (nth i poles)))
+         (on-floor #'(lambda (q) (let ((fl (and floors q (spiral-floor-tensions q tmin tmax))))
+                                   (if fl (nearest-tension fl p) q))))
          (ts (when tensions
                (sort (remove-duplicates (remove-if-not #'(lambda (x) (<= tmin x tmax))
                                                        (mapcar #'round (remove-if-not #'numberp tensions))))
                      #'<)))
          (pat (resolve-tension-pattern pattern))
-         (ps (when pat (tension-pattern-set (case pattern-pole (1 (first poles)) (2 (or (second poles) p)) (t p))
+         (ps (when pat (tension-pattern-set (case pattern-pole (1 (funcall on-floor (first poles))) (2 (or (funcall on-floor (second poles)) p)) (t p))
                                             pat tmin tmax)))
          (allowed (cond ((and ts ps) (or (remove-if-not #'(lambda (x) (member x ts)) ps) ts))
                         (t (or ts ps))))
@@ -358,7 +422,7 @@ With both - the tensions of the pattern that are also in <tensions> (none - <ten
                         (center 6000) (sigma 1200) (weights :normal) (band 1)
                         (lo 113) (hi 244) (direction 1) (model :circle) (needle :up) (turn nil) (align-hue nil)
                         (toler 2) (n-harm 3) (range '(2100 10800)) (shift *spiral-shift*)
-                        (tensions nil) (pattern nil) (pattern-pole nil))
+                        (tensions nil) (pattern nil) (pattern-pole nil) (floors nil) (tmin 0) (tmax 285))
   :icon 9106
   :numouts 4
   :initvals '("A" 5)
@@ -371,12 +435,15 @@ Other inputs as in letter-tension-poles and set-matrix-lmidic.
 <offset> nil / :uniform = random tension in the window (uniform); :gauss = random, normal distribution
 around the pole (sigma = <offset-sigma> * width); a number -1..1 = position in the window (as in pick-pole-tension).
 <tensions> <pattern> <pattern-pole> - allowed tensions, as in pick-pole-tension.
+<floors> <tmin> <tmax> - floors of the spiral and the tension range, as in pick-pole-tension
+(e.g. :floors t - the letter on every floor of the spiral within 0..285).
 Call it in a loop (e.g. omloop, mapcar) to get a sequence of lists of midic."
   (let ((poles (letter-tension-poles letter :lo lo :hi hi :direction direction :model model
                                             :needle needle :turn turn :align-hue align-hue
                                             :toler toler :n-harm n-harm :range range :shift shift)))
     (multiple-value-bind (tt pole off) (pick-pole-tension poles :weights pole-weights :width width :offset offset :offset-sigma offset-sigma
-                                                                 :tensions tensions :pattern pattern :pattern-pole pattern-pole)
+                                                                 :tensions tensions :pattern pattern :pattern-pole pattern-pole
+                                                                 :floors floors :tmin tmin :tmax tmax)
       (values (gauss-pick-pitches (nth tt (spiral-matrix toler n-harm range)) n
                                   :center center :sigma sigma :weights weights
                                   :band band)
@@ -418,7 +485,7 @@ Call it in a loop (e.g. omloop, mapcar) to get a sequence of lists of midic."
                             (dur 1000) (vel 80)
                             (lo 113) (hi 244) (direction 1) (model :circle) (shift *spiral-shift*)
                             (toler 2) (n-harm 3) (range '(2100 10800))
-                            (tensions nil) (pattern nil) (pattern-pole nil))
+                            (tensions nil) (pattern nil) (pattern-pole nil) (floors nil) (tmin 0) (tmax 285))
   :icon 9106
   :numouts 3
   :initvals '("A" 16)
@@ -445,6 +512,10 @@ blue notes. <band> as in gauss-pick-pitches (default 1).
 (<tensions> - a list of allowed tensions, <pattern> - steps repeated from the pole, :random or (:random o));
 a random pattern is drawn once for the whole sequence and printed in the Listener.
 <pattern-pole> - the pattern counted from pole 1, pole 2 or (nil, default) the pole drawn for each chord.
+<floors> - floors of the spiral, as in pick-pole-tension: nil, t or a curve of floor weights over TENSION
+(a BPF with x = tension 0..285 and y = weight, or ((tension ...) (weight ...))) - the same for every chord, not sampled over the chords.
+<tmin> <tmax> - tension range for each chord: a number, a list or a BPF (over the chords, like center),
+e.g. with :floors t a rising <tmin> moves the letter to higher floors.
 Output 3: a list (center sigma n notes-in-chord (band from to) (ambitus from to) weights tension pole offset)
 for every chord (n - requested, notes-in-chord - actual, may be fewer because of the band <band>;
 band - center +/- band*sigma, nil when band = nil; ambitus - the actual extreme notes of the chord;
@@ -469,6 +540,8 @@ weight of pole 1 (share, 0..1), center, sigma, n, offset (steps), velocity - pre
          (onsets (loop for i from 0 below n-chords collect (* i dur)))
          (vs (mapcar #'(lambda (v) (max 1 (min 127 (round v)))) (spiral-param-list vel n-chords)))
          (pat (resolve-tension-pattern pattern))
+         (tmins (mapcar #'round (spiral-param-list tmin n-chords)))
+         (tmaxs (mapcar #'round (spiral-param-list tmax n-chords)))
          (chords nil) (full nil) (params nil) (offs nil))
     (loop for i from 0 below n-chords
           do (multiple-value-bind (ch tt pole off)
@@ -478,7 +551,8 @@ weight of pole 1 (share, 0..1), center, sigma, n, offset (steps), velocity - pre
                              :band band
                              :lo lo :hi hi :direction direction :model model :shift shift
                              :toler toler :n-harm n-harm :range range
-                             :tensions tensions :pattern pat :pattern-pole pattern-pole)
+                             :tensions tensions :pattern pat :pattern-pole pattern-pole
+                             :floors floors :tmin (nth i tmins) :tmax (nth i tmaxs))
                (push ch chords)
                (push off offs)
                (push (copy-list (nth tt (spiral-matrix toler n-harm range))) full)
@@ -649,6 +723,41 @@ nil = white (for print). <title> heading or nil. <needles> nil = no needles.
       pathname)))
 
 ;;; --------------------------- test -----------------------------------------
+
+(defun spiral-floors-test ()   ; ukryj
+  "Floors of the spiral: floors of the poles, hierarchy of weights (pole, then floor), curve of floor weights, tmin/tmax."
+  (flet ((draw (n poles &rest keys) (loop repeat n collect (apply #'pick-pole-tension poles keys)))
+         (share (l pred) (/ (count-if pred l) (float (length l)))))
+    (let* ((s0 (draw 300 '(215 149) :width 0))
+           (s1 (draw 2000 '(215 149) :floors t :width 0))
+           (sc (draw 1000 '(215 149) :floors '((0 100 101 285) (0 0 1 1)) :width 0))
+           (sz (draw 500 '(215 149) :floors '((0 100 101 285) (1 1 0 0)) :width 0))
+           (sm (draw 500 '(215 149) :floors t :width 3 :tmax 150))
+           (checks
+            (list
+             (list "floors of the poles" (and (equal (spiral-floor-tensions 215 0 285) '(83 215))
+                                              (equal (spiral-floor-tensions 149 0 285) '(17 149 281))
+                                              (equal (spiral-floor-tensions 113 120 285) '(245))
+                                              (null (spiral-floor-tensions 215 90 200))))
+             (list "letter-tension-poles output 5" (equal (nth-value 4 (letter-tension-poles "S" :shift 0)) '((83 215) (17 149 281))))
+             (list "floors nil = as before" (every #'(lambda (x) (member x '(215 149))) s0))
+             (list "floors t: only floors of the poles" (every #'(lambda (x) (member x '(83 215 17 149 281))) s1))
+             (list "floors t: every floor drawn" (every #'(lambda (f) (member f s1)) '(83 215 17 149 281)))
+             (list "floors t: pole weights kept (expected 0.588)" (< 0.54 (share s1 #'(lambda (x) (member x '(83 215)))) 0.64))
+             (list "floors t: floors of pole 2 equal (expected 0.137)" (every #'(lambda (f) (< 0.10 (share s1 #'(lambda (x) (= x f))) 0.18)) '(17 149 281)))
+             (list "curve: weight 0 below 100" (every #'(lambda (x) (member x '(215 149 281))) sc))
+             (list "curve: pole weights kept (expected 0.588)" (< 0.53 (share sc #'(lambda (x) (= x 215))) 0.65))
+             (list "curve: only the low floors" (every #'(lambda (x) (member x '(83 17))) sz))
+             (list "tmax" (every #'(lambda (x) (<= x 150)) sm))
+             (list "curve values" (and (= (spiral-curve-at '((0 100) (0 10)) 50) 5)
+                                       (= (spiral-curve-at '((0 100) (0 10)) 200) 10)
+                                       (= (spiral-curve-at '((10 100) (3 10)) 0) 3)
+                                       (= (spiral-curve-at (simple-bpf-from-list '(0 100) '(0 10) 'bpf 0) 50) 5)))))
+           (bad (loop for c in checks unless (second c) collect (first c))))
+      (om-print (if bad
+                    (format nil "spiral-floors-test: ERROR in: ~{~a~^, ~}" bad)
+                    "spiral-floors-test: OK"))
+      (null bad))))
 
 (defun tension-spiral-test ()   ; ukryj
   (flet ((near (a b) (< (abs (- a b)) 1d-6)))
