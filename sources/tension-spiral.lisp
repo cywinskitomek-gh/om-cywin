@@ -61,7 +61,7 @@
   :doc "Hue (degrees 0..360) for a tension on the wheel <lo>..<hi> (113..246 = from the pentatonic
 to the cluster). <lo> has the hue of letter A; <direction> 1 = the next letters of the alphabet go up
 the segment, -1 = down. A tension outside the segment wraps around the wheel.
-<align-hue> t = hue straight from the tension: hue = (tension mod n) * 360/n, n = hi-lo+1."
+<align-hue> t = hue straight from the tension: hue = (tension mod n) * 360/n, n = hi-lo+1. Spiral of 132 - do not mix with Alfabet Revolutions boxes (-revolutions)."
   (let ((n (spiral-circle-size lo hi)))
     (if align-hue
         (mod (* (mod tension n) (/ 360d0 n)) 360d0)
@@ -69,7 +69,7 @@ the segment, -1 = down. A tension outside the segment wraps around the wheel.
 
 (defmethod! tension-hue ((tension list) &key (lo 113) (hi 244) (direction 1) (align-hue nil))
   :icon 9106
-  :doc "TENSION-HUE for a list of tensions."
+  :doc "TENSION-HUE for a list of tensions. Spiral of 132 - do not mix with Alfabet Revolutions boxes (-revolutions)."
   (mapcar #'(lambda (x) (tension-hue x :lo lo :hi hi :direction direction :align-hue align-hue)) tension))
 
 (defun spiral-default-turn (model needle lo hi)   ; ukryj
@@ -129,7 +129,7 @@ Then direction and model do not matter. E.g. for 118..237: A 118 -> 178, B 232 -
 are taken for the shifted poles, hues unchanged.
 Output 5: every pole on all floors of the spiral - the pole + k*132 (132 = 11 octaves of the fundamental:
 the same letter and hue) within the matrix (0..285 for the piano), e.g. S -> ((83 215) (17 149 281)).
-For a list of letters every output is a list of results."
+For a list of letters every output is a list of results. Spiral of 132 - do not mix with Alfabet Revolutions boxes (-revolutions)."
   (if (and (listp letter) letter)
       (let ((r (mapcar #'(lambda (l)
                            (multiple-value-list
@@ -153,7 +153,7 @@ For a list of letters every output is a list of results."
   :icon 9106
   :doc "Table for the 22 letters of the palette: (letter pole-1 pole-2 hue), also printed
 in the Listener - for comparing directions and models (:circle :interleave :helix).
-<shift> - integer added to the poles (om+), default *spiral-shift* (0)."
+<shift> - integer added to the poles (om+), default *spiral-shift* (0). Spiral of 132 - do not mix with Alfabet Revolutions boxes (-revolutions)."
   (let ((rows (loop for k from 0 below 22
                     collect (destructuring-bind (p1 p2) (spiral-letter-poles-raw k lo hi direction model needle turn align-hue)
                               (list (string (char *spiral-letters* k)) (+ p1 shift) (+ p2 shift) (round (spiral-letter-hue k)))))))
@@ -394,7 +394,7 @@ a BPF (x = tension, y = weight) or two lists as in a BPF ((tension ...) (weight 
 read from the curve at its tension (linear, constant beyond the ends), e.g. ((0 285) (1 3)) - higher floors more often.
 Hierarchy: first the pole (with <weights>), then one of its floors - the floors share the weight of their pole,
 e.g. S (215 149) with t: 83 and 215 - 1/2 each of pole 1, 17, 149, 281 - 1/3 each of pole 2.
-A pole whose floors all have weight 0 is not drawn. The offset (output 3) is counted from the pole on its floor."
+A pole whose floors all have weight 0 is not drawn. The offset (output 3) is counted from the pole on its floor. Spiral of 132 - do not mix with Alfabet Revolutions boxes (-revolutions)."
   (let* ((i (spiral-pick-index (if floors (spiral-floor-pole-weights poles weights floors tmin tmax) weights)))
          (p (if floors (spiral-pick-floor (nth i poles) floors tmin tmax) (nth i poles)))
          (on-floor #'(lambda (q) (let ((fl (and floors q (spiral-floor-tensions q tmin tmax))))
@@ -437,7 +437,7 @@ around the pole (sigma = <offset-sigma> * width); a number -1..1 = position in t
 <tensions> <pattern> <pattern-pole> - allowed tensions, as in pick-pole-tension.
 <floors> <tmin> <tmax> - floors of the spiral and the tension range, as in pick-pole-tension
 (e.g. :floors t - the letter on every floor of the spiral within 0..285).
-Call it in a loop (e.g. omloop, mapcar) to get a sequence of lists of midic."
+Call it in a loop (e.g. omloop, mapcar) to get a sequence of lists of midic. Spiral of 132 - do not mix with Alfabet Revolutions boxes (-revolutions)."
   (let ((poles (letter-tension-poles letter :lo lo :hi hi :direction direction :model model
                                             :needle needle :turn turn :align-hue align-hue
                                             :toler toler :n-harm n-harm :range range :shift shift)))
@@ -525,7 +525,7 @@ and without band) for the same drawn tensions, in the same rhythm.
 Output 5 (optional): band limits of the whole run (from to) in midicents - the lowest
 value of center - band*sigma and the highest center + band*sigma; for preview in CHORD.
 Output 4 (optional - add with the > key, remove with <): a list of 6 BPFs with the values used for the consecutive chords (x = chord number 0, 1, 2...):
-weight of pole 1 (share, 0..1), center, sigma, n, offset (steps), velocity - preview of the curves after reduction."
+weight of pole 1 (share, 0..1), center, sigma, n, offset (steps), velocity - preview of the curves after reduction. Spiral of 132 - do not mix with Alfabet Revolutions boxes (-revolutions)."
   (let* ((cs (spiral-param-list center n-chords))
          (ss (spiral-param-list sigma n-chords))
          (ns (mapcar #'(lambda (x) (max 1 (round x))) (spiral-param-list n n-chords)))
@@ -710,7 +710,7 @@ in the opposite hue inside = pole 2 (weight 0.7), the line between them = the co
 <path> file; nil = file dialog. <lo> <hi> <shift> <direction> <model> <needle> <turn> <align-hue>
 as in letter-tension-poles. <size> side of the image in pixels. <dark> t = dark background (as in the films),
 nil = white (for print). <title> heading or nil. <needles> nil = no needles.
-<font-family>, <font-size> as in radar->svg. Returns the file path."
+<font-family>, <font-size> as in radar->svg. Returns the file path. Spiral of 132 - do not mix with Alfabet Revolutions boxes (-revolutions)."
   (let ((pathname (or path (om-choose-new-file-dialog :directory (def-save-directory)
                                                       :prompt "New SVG file"
                                                       :types '("SVG Files" "*.svg")))))
@@ -899,7 +899,7 @@ connect here the source chord-seq (output 1 of pole-chord-seq) or the list of it
 is assigned by time: a chord gets the tension of the source chord with the same (or the last earlier) onset.
 Without <ref>, when the number of tensions does not match the number of chords, a warning appears in the Listener.
 <lo> <hi> <direction> <shift> - wheel layout as in pole-chord-seq / letter-tension-poles; they go into the header
-(;; kolo: ...), and the Tension Wheel artifact sets up the wheel from them (e.g. shift -2 moves the letters onto the poles)."
+(;; kolo: ...), and the Tension Wheel artifact sets up the wheel from them (e.g. shift -2 moves the letters onto the poles). Spiral of 132 - do not mix with Alfabet Revolutions boxes (-revolutions)."
   (let* ((chords (lmidic self))
          (n (length chords))
          (ref-on (cond ((typep ref 'chord-seq) (lonset ref))
@@ -1121,7 +1121,7 @@ E.g. for 113..244: 113 -> A 0 (pole 2 of letter L), 179 -> L 0 (pole 2 of letter
 On the wheel (:circle, <align-hue>) the distance is measured around the wheel (244 -> A -1); with :interleave and :helix directly
 (after the move).
 Other keys as in LETTER-TENSION-POLES (<shift> default *spiral-shift*).
-For a list of tensions every output is a list."
+For a list of tensions every output is a list. Spiral of 132 - do not mix with Alfabet Revolutions boxes (-revolutions)."
   (if (listp tension)
       (let ((r (mapcar #'(lambda (x)
                            (multiple-value-list

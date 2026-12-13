@@ -1,0 +1,86 @@
+<html>
+<head><title>TENSION-&gt;LETTER-REVOLUTIONS - om-cywin Reference Documentation</title>
+<STYLE TYPE="text/css"><!--  
+
+BODY {background-color: #EEEEEE;
+	  font-family: Verdana;
+font-size: 12;
+color : #0000000;
+}
+
+A:link {text-decoration: underline; color : 333366;}
+A:visited {text-decoration: underline; color : 333366;}
+A:active {Verdana; text-decoration: underline; color:333366;}
+A:hover {Verdana; text-decoration: underline; color: 333366;}
+
+H1 {
+ color : #333333;
+ font-size: 18;
+ font-weight: bold
+ text-align: left;
+}
+	
+H2 {
+ color : #333333;
+ font-size: 16;
+ font-weight: bold;
+}
+
+H3 {
+ color : #444444;
+ font-size: 12;
+ font-weight: bold;
+}
+
+P,UL,LI, TD {	
+ font-size: 11;
+ text-indent: 0cm;
+ text-align: justify;
+}
+.right {text-align: right ;}
+.center {text-align: center ;}
+.top {text-align: top ;}
+   --></style>
+</head>
+<body bgcolor=BBBBBB>
+<br>
+<table align=center bgcolor=FFFFFF width=87%><tr>
+<td>
+<h2>TENSION-&gt;LETTER-REVOLUTIONS</h2>
+<font size=-1>[GENERIC-FUNCTION]</font><br><br>
+</td><td width=130>
+<img src=./omlogo.gif width=100><br>
+<font size=-2 align=right><a href=index.html>om-cywin<br> Function Reference</a></font>
+</td></tr>
+<tr><td colspan=2>
+<font color=882222><b>ARGUMENTS:</b></font><br>
+<table width=100% border=0>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>tension</b></font>
+</td>
+<td>tension (a number or a list)</td>
+<td>[default = 132]</td>
+</tr>
+<tr>
+</table>
+</tr>
+<tr><td colspan=2>
+<br><font color=882222><b>Description:</b></font><p>
+Inverse of LETTER-TENSION-POLES-REVOLUTIONS: the letter of a tension on the spiral of 12 (Alfabet Revolutions).<br>
+Output 1: the letter whose arrowhead (pole 1) lies nearest, counted from the tension before any rounding;<br>
+the letter depends only on the place in the turn (t mod 12), so it is the same on every floor.<br>
+Exactly halfway between two arrowheads the higher letter wins: with the anchor 122 7/11 only the whole<br>
+tensions 124 + 12m (C|D -&gt; D) and 130 + 12m (N|O -&gt; O) lie halfway.<br>
+Output 2: the offset tension - arrowhead of this letter (at most +/- 3/11 = 0.27 tension).<br>
+Output 3: the letter whose pole 2 lies nearest (the opposite letter). Output 4: the hue (tension-hue-revolutions).<br>
+Output 5: the tension moved into the anchor turn 122 7/11 .. 134 7/11: anchor + ((t - anchor) mod 12), e.g. 60 -&gt; 132.<br>
+E.g. 132 -&gt; S +0.09, 60 -&gt; S +0.09 (C3-G3, fundamental C2), 123 -&gt; B -0.18, 122 -&gt; Z -0.09, 127 -&gt; I 0.<br>
+For a list of tensions every output is a list.<br>
+Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.<br>
+</p><br><br></td></tr>
+<td class=center colspan=2>
+<center><font size=-2>Auto doc generation by OpenMusic 8.0 &copy 2026 IRCAM</font></center>
+</td></tr></table>
+</body></html>

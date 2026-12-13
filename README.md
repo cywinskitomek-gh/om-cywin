@@ -21,6 +21,7 @@ Listed in the official [OpenMusic Libraries](https://openmusic-project.github.io
 | CHARTS | PIE-CHART and RADAR-CHART classes with SVG export |
 | COLOR-LUTS / ALFABET-LUTS / LUT-VIEW / PICTURES | .cube colour LUTs (HLG), LUT preview, 16-bit HDR PNG, digits, counters and BPC curves as PICTURE graphics |
 | CONVERSIONS / TENSION-SPIRAL | tension matrix, list of midic ↔ tension, sound → chord-seq and tensions, chord-seq → sound, tension wheel |
+| ALFABET-REVOLUTIONS | Alfabet Revolutions: the letters on the spiral of 12 (one turn = 12 tension), hues, tensions and lists of midic drawn around a letter; boxes `-revolutions`, not to be mixed with TENSION-SPIRAL (spiral of 132) |
 | FILES / UTILS | helpers |
 
 Every box has an English description; the reference pages are in `reference-pages/index.html`
@@ -29,7 +30,7 @@ Every box has an English description; the reference pages are in `reference-page
 **[Interactive map of the library](https://cywinskitomek-gh.github.io/om-cywin/map/)** - every box, what it calls
 and what calls it, with links to its reference page and source. Use it as a help page.
 
-The icons (`resources/icon/9100–9122`, without 9115) are the library's own set, one per menu group; their SVG sources are in `extras/icons-svg/`.
+The icons (`resources/icon/9100–9123`, without 9115) are the library's own set, one per menu group; their SVG sources are in `extras/icons-svg/`.
 
 ## Tension in short
 

@@ -29,8 +29,8 @@
 (om-print (format nil "
 ;==============================================;
 ;                   om-cywin                   ;
-;                 ver. 1.0.022                 ;
-;              2026-12-11 13:00:00             ;
+;                 ver. 1.0.023                 ;
+;              2026-12-13 01:00:00             ;
 ;              by Tomasz Cywinski              ;
 ;     code written with Claude (Anthropic)     ;
 ;==============================================;
@@ -43,6 +43,7 @@
       :name file)))
         '(
           "alfabet-luts"
+          "alfabet-revolutions"
           "audio"
           "bpf"
           "charts"
@@ -78,6 +79,21 @@
       (
         alfabet-torunski-letters
         make-alfabet-luts
+      )
+    nil)
+
+
+    ("ALFABET-REVOLUTIONS" nil nil
+      (
+        chseq->tension-text-revolutions
+        letter-tension-poles-revolutions
+        pick-pole-tension-revolutions
+        pole-chord-revolutions
+        pole-chord-seq-revolutions
+        spiral-letters-table-revolutions
+        tension->letter-revolutions
+        tension-hue-revolutions
+        tension-spiral->svg-revolutions
       )
     nil)
 

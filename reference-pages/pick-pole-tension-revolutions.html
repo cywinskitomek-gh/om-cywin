@@ -1,0 +1,179 @@
+<html>
+<head><title>PICK-POLE-TENSION-REVOLUTIONS - om-cywin Reference Documentation</title>
+<STYLE TYPE="text/css"><!--  
+
+BODY {background-color: #EEEEEE;
+	  font-family: Verdana;
+font-size: 12;
+color : #0000000;
+}
+
+A:link {text-decoration: underline; color : 333366;}
+A:visited {text-decoration: underline; color : 333366;}
+A:active {Verdana; text-decoration: underline; color:333366;}
+A:hover {Verdana; text-decoration: underline; color: 333366;}
+
+H1 {
+ color : #333333;
+ font-size: 18;
+ font-weight: bold
+ text-align: left;
+}
+	
+H2 {
+ color : #333333;
+ font-size: 16;
+ font-weight: bold;
+}
+
+H3 {
+ color : #444444;
+ font-size: 12;
+ font-weight: bold;
+}
+
+P,UL,LI, TD {	
+ font-size: 11;
+ text-indent: 0cm;
+ text-align: justify;
+}
+.right {text-align: right ;}
+.center {text-align: center ;}
+.top {text-align: top ;}
+   --></style>
+</head>
+<body bgcolor=BBBBBB>
+<br>
+<table align=center bgcolor=FFFFFF width=87%><tr>
+<td>
+<h2>PICK-POLE-TENSION-REVOLUTIONS</h2>
+<font size=-1>[GENERIC-FUNCTION]</font><br><br>
+</td><td width=130>
+<img src=./omlogo.gif width=100><br>
+<font size=-2 align=right><a href=index.html>om-cywin<br> Function Reference</a></font>
+</td></tr>
+<tr><td colspan=2>
+<font color=882222><b>ARGUMENTS:</b></font><br>
+<table width=100% border=0>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>poles</b></font>
+</td>
+<td>tension poles (pole-1 pole-2), e.g. from letter-tension-poles-revolutions</td>
+<td>[default = (122.63636 128.63636)]</td>
+</tr>
+<tr>
+<tr>
+<td>
+<i><b>&key</b></i><br>
+</td>
+<td colspan=3>&nbsp;</td></tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>weights</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>offset</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>tension-sigma</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>width</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>floors</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>floor-center</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>floor-sigma</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>tmin</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>tmax</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+</table>
+</tr>
+<tr><td colspan=2>
+<br><font color=882222><b>Description:</b></font><p>
+Draws a tension around the poles of a letter on the spiral of 12 (Alfabet Revolutions):<br>
+1. a pole with the weights &lt;weights&gt; (default 1 and 0.7),<br>
+2. a floor of this pole from all its floors 0..285 (pole + k*12; the same letter and hue, another density of harmony):<br>
+   &lt;floors&gt; nil or :gauss (default) - normal curve over tension around &lt;floor-center&gt; (default 100)<br>
+   with &lt;floor-sigma&gt; (default 24); :uniform - all floors equally; a BPF (x = tension, y = weight)<br>
+   or two lists ((tension ...) (weight ...)) - the weight of a floor read from the curve at its tension,<br>
+3. an offset from the pole: &lt;offset&gt; nil or :gauss (default) - normal distribution with &lt;tension-sigma&gt;<br>
+   (in tension, default 0.5), not clipped; :uniform - evenly in +/- &lt;width&gt; (default 1);<br>
+   a BPF or two lists - the shape of the distribution, its x range stretched to -width..+width,<br>
+4. the result must lie in &lt;tmin&gt;..&lt;tmax&gt; (default 0..285, within 0..285); otherwise the whole draw<br>
+   (pole, floor, offset) is repeated, with no limit of tries.<br>
+Before drawing the chance of a try to be accepted is computed and printed in the Listener;<br>
+below 1 in a million an error window aborts the whole evaluation (nothing is drawn).<br>
+Output 1: the tension rounded to a whole number (matrix index), output 2: the pole (1 or 2),<br>
+output 3: the offset from the pole on its floor (a fraction), output 4: the drawn tension (a fraction) -<br>
+it gives the letter and the hue exactly (tension-&gt;letter-revolutions), output 1 gives the harmony.<br>
+Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.<br>
+</p><br><br></td></tr>
+<td class=center colspan=2>
+<center><font size=-2>Auto doc generation by OpenMusic 8.0 &copy 2026 IRCAM</font></center>
+</td></tr></table>
+</body></html>

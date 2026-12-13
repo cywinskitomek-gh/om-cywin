@@ -1,0 +1,252 @@
+<html>
+<head><title>POLE-CHORD-SEQ-REVOLUTIONS - om-cywin Reference Documentation</title>
+<STYLE TYPE="text/css"><!--  
+
+BODY {background-color: #EEEEEE;
+	  font-family: Verdana;
+font-size: 12;
+color : #0000000;
+}
+
+A:link {text-decoration: underline; color : 333366;}
+A:visited {text-decoration: underline; color : 333366;}
+A:active {Verdana; text-decoration: underline; color:333366;}
+A:hover {Verdana; text-decoration: underline; color: 333366;}
+
+H1 {
+ color : #333333;
+ font-size: 18;
+ font-weight: bold
+ text-align: left;
+}
+	
+H2 {
+ color : #333333;
+ font-size: 16;
+ font-weight: bold;
+}
+
+H3 {
+ color : #444444;
+ font-size: 12;
+ font-weight: bold;
+}
+
+P,UL,LI, TD {	
+ font-size: 11;
+ text-indent: 0cm;
+ text-align: justify;
+}
+.right {text-align: right ;}
+.center {text-align: center ;}
+.top {text-align: top ;}
+   --></style>
+</head>
+<body bgcolor=BBBBBB>
+<br>
+<table align=center bgcolor=FFFFFF width=87%><tr>
+<td>
+<h2>POLE-CHORD-SEQ-REVOLUTIONS</h2>
+<font size=-1>[GENERIC-FUNCTION]</font><br><br>
+</td><td width=130>
+<img src=./omlogo.gif width=100><br>
+<font size=-2 align=right><a href=index.html>om-cywin<br> Function Reference</a></font>
+</td></tr>
+<tr><td colspan=2>
+<font color=882222><b>ARGUMENTS:</b></font><br>
+<table width=100% border=0>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>letter</b></font>
+</td>
+<td>letter</td>
+<td>[default = "A"]</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>n-chords</b></font>
+</td>
+<td>number of chords</td>
+<td>[default = 16]</td>
+</tr>
+<tr>
+<tr>
+<td>
+<i><b>&key</b></i><br>
+</td>
+<td colspan=3>&nbsp;</td></tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>n</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>center</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>sigma</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>pole-weight</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>width</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>offset</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>tension-sigma</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>floors</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>floor-center</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>floor-sigma</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>tmin</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>tmax</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>weights</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>band</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>dur</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>vel</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
+</table>
+</tr>
+<tr><td colspan=2>
+<br><font color=882222><b>Description:</b></font><p>
+A sequence of &lt;n-chords&gt; chords of a letter on the spiral of 12 (Alfabet Revolutions), like<br>
+pole-chord-revolutions in a loop, every &lt;dur&gt; ms.<br>
+Each of &lt;n&gt; &lt;center&gt; &lt;sigma&gt; &lt;pole-weight&gt; &lt;width&gt; &lt;tension-sigma&gt; &lt;floor-center&gt; &lt;floor-sigma&gt; &lt;tmin&gt; &lt;tmax&gt; &lt;vel&gt;<br>
+can be a number (constant), a list (one per chord, the last value repeated) or a BPF (sampled evenly from the<br>
+first to the last x), e.g. a rising &lt;floor-center&gt; - harmony getting denser through the whole film.<br>
+&lt;offset&gt; and &lt;floors&gt; (modes and their curves) are one for the whole run.<br>
+&lt;pole-weight&gt; - weight of pole 1 (0..1, pole 2 gets 1 - weight); nil = 1 and 0.7; or a list of pairs ((0.8 0.2) ...).<br>
+&lt;center&gt;, &lt;sigma&gt; in midicents, &lt;n&gt; rounded, at least 1; &lt;vel&gt; rounded to 1..127.<br>
+Before drawing the chance of acceptance of every chord is printed in the Listener (one line per chord);<br>
+when any chord is below 1 in a million, an error window lists these chords and aborts - nothing is drawn.<br>
+Output 3: a list (center sigma n notes-in-chord (band from to) (ambitus from to) weights tension pole offset drawn)<br>
+for every chord: tension - whole number (matrix index, 8th element), offset - from the pole on its floor,<br>
+drawn - the drawn tension (fraction, 11th element; it gives the letter and hue, e.g. for chseq-&gt;tension-text-revolutions).<br>
+Output 4 (optional - add with the &gt; key, remove with &lt;): 6 BPFs with the values of the consecutive chords<br>
+(x = chord number 0, 1, 2...): share of pole 1, center, sigma, n, offset, velocity.<br>
+Output 5 (optional): band limits of the whole run (from to) in midicents.<br>
+Output 6 (optional): chord-seq of the full matrix lists of midic for the same drawn tensions, in the same rhythm.<br>
+Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.<br>
+</p><br><br></td></tr>
+<td class=center colspan=2>
+<center><font size=-2>Auto doc generation by OpenMusic 8.0 &copy 2026 IRCAM</font></center>
+</td></tr></table>
+</body></html>
