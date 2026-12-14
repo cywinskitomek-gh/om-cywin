@@ -151,6 +151,15 @@ P,UL,LI, TD {
 <td>&nbsp;</td>
 </tr>
 <tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>pattern</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
 </table>
 </tr>
 <tr><td colspan=2>
@@ -171,6 +180,13 @@ below 1 in a million an error window aborts the whole evaluation (nothing is dra
 Output 1: the tension rounded to a whole number (matrix index), output 2: the pole (1 or 2),<br>
 output 3: the offset from the pole on its floor (a fraction), output 4: the drawn tension (a fraction) -<br>
 it gives the letter and the hue exactly (tension-&gt;letter-revolutions), output 1 gives the harmony.<br>
+&lt;pattern&gt; - steps between allowed tensions, repeated up and down from the drawn pole on its floor rounded<br>
+to a whole number, e.g. (2 1 4) for A (pole 1 122 7/11 -&gt; 123): ... 116 118 119 123 125 126 130 132 133 ...;<br>
+:random - random steps adding up to 7 or 19, (:random o) - up to 7 + 12*o (the pattern is printed in the Listener).<br>
+It works at the end, on the rounded tension: the whole-number tension moves to the nearest tension of the pattern<br>
+within &lt;tmin&gt;..&lt;tmax&gt; (the lower one when two are equally near; when none lies in &lt;tmin&gt;..&lt;tmax&gt; - the nearest one<br>
+in 0..285, outside the range: the pattern decides, a line in the Listener); the drawn tension (fraction) and the offset<br>
+stay as drawn, so the letter and the hue do not change - only the harmony.<br>
 Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.<br>
 </p><br><br></td></tr>
 <td class=center colspan=2>

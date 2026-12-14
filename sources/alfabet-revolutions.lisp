@@ -282,6 +282,22 @@ error window below the threshold, otherwise (values drawn-tension pole-number of
       (revolutions-abort box "" c))
     (revolutions-draw plan spec lo hi)))
 
+(defun revolutions-pattern-tension (tt x off pat tmin tmax)   ; ukryj
+  "With PAT (steps from resolve-tension-pattern): the rounded tension TT moved to the nearest tension of the pattern
+counted from the drawn pole on its floor (X - OFF, rounded), within TMIN..TMAX (the lower one when two are equally near).
+When no tension of the pattern lies in TMIN..TMAX - the nearest one in 0..285 (the pattern wins over the range;
+a line in the Listener). TT unchanged only without PAT."
+  (if (null pat)
+      tt
+      (let* ((anchor (revolutions-round (- x off)))
+             (ps (tension-pattern-set anchor pat (ceiling tmin) (floor tmax))))
+        (if ps
+            (nearest-tension ps tt)
+            (let ((r (nearest-tension (tension-pattern-set anchor pat 0 285) tt)))
+              (om-print (format nil "no tension of the pattern in ~a..~a - ~a moved to ~a (outside the range)" tmin tmax tt r)
+                        "tension pattern:")
+              r)))))
+
 ;;; --------------------------- pudelka: litery ------------------------------
 
 (defmethod! letter-tension-poles-revolutions ((letter t) &key (weights '(1 0.7)))
@@ -376,7 +392,8 @@ Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.
 ;;; --------------------------- pudelka: losowanie ---------------------------
 
 (defmethod! pick-pole-tension-revolutions ((poles list) &key (weights '(1 0.7)) (offset nil) (tension-sigma 0.5) (width 1)
-                                                      (floors nil) (floor-center 100) (floor-sigma 24) (tmin 0) (tmax 285))
+                                                      (floors nil) (floor-center 100) (floor-sigma 24) (tmin 0) (tmax 285)
+                                                      (pattern nil))
   :icon 9123
   :numouts 4
   :initvals '((122.63636 128.63636))
@@ -399,15 +416,24 @@ below 1 in a million an error window aborts the whole evaluation (nothing is dra
 Output 1: the tension rounded to a whole number (matrix index), output 2: the pole (1 or 2),
 output 3: the offset from the pole on its floor (a fraction), output 4: the drawn tension (a fraction) -
 it gives the letter and the hue exactly (tension->letter-revolutions), output 1 gives the harmony.
+<pattern> - steps between allowed tensions, repeated up and down from the drawn pole on its floor rounded
+to a whole number, e.g. (2 1 4) for A (pole 1 122 7/11 -> 123): ... 116 118 119 123 125 126 130 132 133 ...;
+:random - random steps adding up to 7 or 19, (:random o) - up to 7 + 12*o (the pattern is printed in the Listener).
+It works at the end, on the rounded tension: the whole-number tension moves to the nearest tension of the pattern
+within <tmin>..<tmax> (the lower one when two are equally near; when none lies in <tmin>..<tmax> - the nearest one
+in 0..285, outside the range: the pattern decides, a line in the Listener); the drawn tension (fraction) and the offset
+stay as drawn, so the letter and the hue do not change - only the harmony.
 Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132."
   (multiple-value-bind (x pole off)
       (revolutions-pick "pick-pole-tension-revolutions" poles weights offset tension-sigma width
                         floors floor-center floor-sigma tmin tmax)
-    (values (revolutions-round x) pole off x)))
+    (values (revolutions-pattern-tension (revolutions-round x) x off (resolve-tension-pattern pattern)
+                                         (revolutions-tmin tmin) (revolutions-tmax tmax))
+            pole off x)))
 
 (defmethod! pole-chord-revolutions ((letter t) (n integer) &key (pole-weights '(1 0.7)) (offset nil) (tension-sigma 0.5) (width 1)
                                     (floors nil) (floor-center 100) (floor-sigma 24) (tmin 0) (tmax 285)
-                                    (center 6000) (sigma 1200) (weights :normal) (band 1))
+                                    (center 6000) (sigma 1200) (weights :normal) (band 1) (pattern nil))
   :icon 9123
   :numouts 5
   :initvals '("A" 5)
@@ -419,6 +445,8 @@ pick-pole-tension-revolutions (<pole-weights> <floors> <floor-center> <floor-sig
 <tmin> <tmax>, the chance printed in the Listener), the matrix list of midic for this tension rounded to a whole
 number (n-harm 3, toler 2, range 2100..10800) and from it <n> notes picked with register weights
 (<weights> :normal with <center> and <sigma> in midicents, :pascal or a list of weights; <band> - as in gauss-pick-pitches).
+<pattern> - allowed tensions, as in pick-pole-tension-revolutions: works at the end, on the rounded tension
+(the matrix list of midic is taken for the tension of the pattern; the letter and the hue stay as drawn).
 Outputs 2-5 as outputs 1-4 of pick-pole-tension-revolutions.
 Call it in a loop (e.g. omloop, mapcar) to get a sequence of lists of midic.
 Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132."
@@ -426,7 +454,8 @@ Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.
     (multiple-value-bind (x pole off)
         (revolutions-pick "pole-chord-revolutions" (list (revolutions-grot k) (revolutions-pole-2 k)) pole-weights
                           offset tension-sigma width floors floor-center floor-sigma tmin tmax)
-      (let ((tt (revolutions-round x)))
+      (let ((tt (revolutions-pattern-tension (revolutions-round x) x off (resolve-tension-pattern pattern)
+                                             (revolutions-tmin tmin) (revolutions-tmax tmax))))
         (values (gauss-pick-pitches (nth tt (revolutions-matrix)) n
                                     :center (or center 6000) :sigma (or sigma 1200) :weights (or weights :normal)
                                     :band band)
@@ -435,7 +464,7 @@ Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.
 (defmethod! pole-chord-seq-revolutions ((letter t) (n-chords integer) &key (n 5) (center 6000) (sigma 1200)
                                         (pole-weight nil) (width 1) (offset nil) (tension-sigma 0.5)
                                         (floors nil) (floor-center 100) (floor-sigma 24) (tmin 0) (tmax 285)
-                                        (weights :normal) (band 1) (dur 1000) (vel 80))
+                                        (weights :normal) (band 1) (dur 1000) (vel 80) (pattern nil))
   :icon 9123
   :numouts 3
   :initvals '("A" 16)
@@ -451,6 +480,9 @@ first to the last x), e.g. a rising <floor-center> - harmony getting denser thro
 <offset> and <floors> (modes and their curves) are one for the whole run.
 <pole-weight> - weight of pole 1 (0..1, pole 2 gets 1 - weight); nil = 1 and 0.7; or a list of pairs ((0.8 0.2) ...).
 <center>, <sigma> in midicents, <n> rounded, at least 1; <vel> rounded to 1..127.
+<pattern> - allowed tensions, as in pick-pole-tension-revolutions (steps counted from the pole drawn for each chord,
+on its floor, rounded): works at the end, on the rounded tension - the letter and the hue stay as drawn;
+a random pattern (:random, (:random o)) is drawn once for the whole sequence and printed in the Listener.
 Before drawing the chance of acceptance of every chord is printed in the Listener (one line per chord);
 when any chord is below 1 in a million, an error window lists these chords and aborts - nothing is drawn.
 Output 3: a list (center sigma n notes-in-chord (band from to) (ambitus from to) weights tension pole offset drawn)
@@ -484,6 +516,7 @@ Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.
                          (spiral-param-list pole-weight n-chords))))
          (vs (mapcar #'(lambda (v) (max 1 (min 127 (round v)))) (spiral-param-list (or vel 80) n-chords)))
          (onsets (loop for i from 0 below n-chords collect (* i dur)))
+         (pat (resolve-tension-pattern pattern))
          (plans (loop for i from 0 below n-chords
                       collect (revolutions-plan poles (nth i pw) floors (nth i fcs) (nth i fss))))
          (specs (loop for i from 0 below n-chords
@@ -502,7 +535,7 @@ Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.
                            (reduce #'min chances))))
     (loop for i from 0 below n-chords
           do (multiple-value-bind (x pole off) (revolutions-draw (nth i plans) (nth i specs) (nth i los) (nth i his))
-               (let* ((tt (revolutions-round x))
+               (let* ((tt (revolutions-pattern-tension (revolutions-round x) x off pat (nth i los) (nth i his)))
                       (ch (gauss-pick-pitches (nth tt matrix) (nth i ns)
                                               :center (nth i cs) :sigma (nth i ss) :weights (or weights :normal)
                                               :band band)))
@@ -938,4 +971,55 @@ the chords (with :ref by onsets), no ';; kolo:' header line."
     (om-print (if bad
                   (format nil "chseq->tension-text-revolutions-test: ERROR in: ~{~a~^, ~}" bad)
                   "chseq->tension-text-revolutions-test: OK"))
+    (null bad)))
+
+(defun alfabet-revolutions-pattern-test ()   ; ukryj
+  "<pattern> in the -revolutions boxes: nearest tension of the pattern (ties -> lower), anchor = drawn pole on its floor
+rounded, no pattern tension in tmin..tmax -> tension kept, draws of the three boxes (every tension in the pattern,
+the drawn fraction unchanged), random pattern (sum 7 or 19)."
+  (let* ((pat '(2 1 4))
+         (a 1349/11)
+         (pt #'(lambda (tt x off &optional (lo 0d0) (hi 285d0)) (revolutions-pattern-tension tt x off pat lo hi)))
+         (in-pattern #'(lambda (tt x off lo hi)
+                         (member tt (tension-pattern-set (revolutions-round (- x off)) pat (ceiling lo) (floor hi)))))
+         (seq (multiple-value-list (pole-chord-seq-revolutions "A" 300 :width 3 :offset :uniform :pattern pat :tmin 60 :tmax 200)))
+         (rows (third seq))
+         (picks (loop repeat 300 collect (multiple-value-list
+                                          (pick-pole-tension-revolutions (letter-tension-poles-revolutions "S")
+                                                                         :pattern '(12) :width 3 :offset :uniform))))
+         (chords (loop repeat 100 collect (multiple-value-list (pole-chord-revolutions "G" 3 :pattern pat :tension-sigma 1.5))))
+         (rnd (resolve-tension-pattern '(:random 1)))
+         (checks
+          (list
+           (list "pattern set of A (2 1 4)"
+                 (equal (tension-pattern-set 123 pat 116 133) '(116 118 119 123 125 126 130 132 133)))
+           (list "nearest, ties -> lower"
+                 (equal (mapcar #'(lambda (tt) (funcall pt tt (float a 1d0) 0d0)) '(122 123 124 127 128 129))
+                        '(123 123 123 126 126 130)))
+           (list "anchor on a lower floor (110.84 -> 111)"
+                 (equal (mapcar #'(lambda (tt) (funcall pt tt (+ (float (- a 12) 1d0) 0.2d0) 0.2d0)) '(112 116 117))
+                        '(111 114 118)))
+           (list "no pattern -> unchanged" (= (revolutions-pattern-tension 124 122.6d0 0d0 nil 0d0 285d0) 124))
+           (list "nothing of the pattern in tmin..tmax -> nearest of the pattern outside"
+                 (and (= (revolutions-pattern-tension 125 (float a 1d0) 0d0 '(7) 124d0 128d0) 123)
+                      (= (revolutions-pattern-tension 127 (float a 1d0) 0d0 '(7) 124d0 128d0) 130)))
+           (list "pole-chord-seq-revolutions: tensions in the pattern, fraction kept"
+                 (every #'(lambda (r) (let ((tt (nth 7 r)) (off (nth 9 r)) (x (nth 10 r)))
+                                        (and (funcall in-pattern tt x off 60d0 200d0) (<= 60 x 200) (<= 60 tt 200))))
+                        rows))
+           (list "pole-chord-seq-revolutions: pattern changes some tensions"
+                 (some #'(lambda (r) (/= (nth 7 r) (revolutions-round (nth 10 r)))) rows))
+           (list "pick-pole-tension-revolutions (12): tension = drawn pole on its floor, rounded"
+                 (every #'(lambda (p) (destructuring-bind (tt pole off x) p
+                                        (declare (ignore pole))
+                                        (= tt (revolutions-round (- x off)))))
+                        picks))
+           (list "pole-chord-revolutions: tensions in the pattern"
+                 (every #'(lambda (c) (destructuring-bind (ch tt pole off x) c
+                                        (declare (ignore ch pole))
+                                        (funcall in-pattern tt x off 0d0 285d0)))
+                        chords))
+           (list "random pattern: sum 7 or 19" (member (reduce #'+ rnd) '(7 19)))))
+         (bad (loop for (name ok) in checks unless ok collect name)))
+    (om-print (if bad (format nil "ERROR in: ~{~a~^, ~}" bad) "OK") "alfabet-revolutions-pattern-test:")
     (null bad)))
