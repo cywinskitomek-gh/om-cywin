@@ -246,7 +246,11 @@ P,UL,LI, TD {
 <tr><td colspan=2>
 <br><font color=882222><b>Description:</b></font><p>
 A sequence of &lt;n-chords&gt; chords of a letter on the spiral of 12 (Alfabet Revolutions), like<br>
-pole-chord-revolutions in a loop, every &lt;dur&gt; ms.<br>
+pole-chord-revolutions in a loop, every &lt;dur&gt; ms (default 1000; the duration of the chords too).<br>
+&lt;dur&gt; can also change in time: pairs ((ms dur) ...), e.g. ((0 1000) (8000 500) (16000 250)) - from 8000 ms on<br>
+chords every 500 ms, from 16000 ms every 250 ms (a pair counts from the first chord whose onset reaches its time;<br>
+before the first time - the first value). Durations rounded to whole ms. The number of chords stays &lt;n-chords&gt;;<br>
+lists and BPFs of the other parameters still go by chord numbers, not by time.<br>
 Each of &lt;n&gt; &lt;center&gt; &lt;sigma&gt; &lt;pole-weight&gt; &lt;width&gt; &lt;tension-sigma&gt; &lt;floor-center&gt; &lt;floor-sigma&gt; &lt;tmin&gt; &lt;tmax&gt; &lt;vel&gt;<br>
 can be a number (constant), a list (one per chord, the last value repeated) or a BPF (sampled evenly from the<br>
 first to the last x), e.g. a rising &lt;floor-center&gt; - harmony getting denser through the whole film.<br>

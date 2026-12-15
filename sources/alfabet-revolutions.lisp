@@ -467,7 +467,7 @@ Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.
                                     :band band)
                 tt pole off x)))))
 
-;;; Wartosci zmieniane w czasie (pole-chord-seq-revolutions: :pattern): ((ms wartosc) ...) -
+;;; Wartosci zmieniane w czasie (pole-chord-seq-revolutions: :pattern i :dur): ((ms wartosc) ...) -
 ;;; od czasu ms (onset akordu) obowiazuje wartosc; przed pierwszym czasem - pierwsza wartosc.
 
 (defun revolutions-time-list-p (x)   ; ukryj
@@ -484,6 +484,18 @@ Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.
   (let ((v (second (first segs))))
     (dolist (sg segs v)
       (if (<= (first sg) onset) (setf v (second sg)) (return v)))))
+
+(defun revolutions-onsets-durs (dur n box)   ; ukryj
+  "Onsets and durations (ms, whole numbers) of N chords: DUR a number (every DUR ms) or pairs ((ms dur) ...) -
+from that time on chords every dur ms. Error window for a duration below 1 ms."
+  (let ((segs (if (revolutions-time-list-p dur) (revolutions-time-segments dur) nil))
+        (tm 0) (ons nil) (ds nil))
+    (dotimes (i n)
+      (let ((d (round (if segs (revolutions-time-value segs tm) (or dur 1000)))))
+        (when (< d 1)
+          (om-message-abort (format nil "~a: <dur> ~a at ~a ms - durations must be at least 1 ms" box d tm)))
+        (push tm ons) (push d ds) (incf tm d)))
+    (values (nreverse ons) (nreverse ds))))
 
 (defun revolutions-chord-patterns (pattern onsets)   ; ukryj
   "Pattern of every chord (resolved steps or nil): PATTERN as in resolve-tension-pattern (one for the whole run,
@@ -510,7 +522,11 @@ a random one drawn once) or pairs ((ms pattern) ...) - from that onset on (a ran
             "BPFs after reduction: (pole-weight center sigma n offset velocity)" "band limits of the whole run (from to)"
             "chord-seq of the full matrix lists of midic for the drawn tensions")
   :doc "A sequence of <n-chords> chords of a letter on the spiral of 12 (Alfabet Revolutions), like
-pole-chord-revolutions in a loop, every <dur> ms.
+pole-chord-revolutions in a loop, every <dur> ms (default 1000; the duration of the chords too).
+<dur> can also change in time: pairs ((ms dur) ...), e.g. ((0 1000) (8000 500) (16000 250)) - from 8000 ms on
+chords every 500 ms, from 16000 ms every 250 ms (a pair counts from the first chord whose onset reaches its time;
+before the first time - the first value). Durations rounded to whole ms. The number of chords stays <n-chords>;
+lists and BPFs of the other parameters still go by chord numbers, not by time.
 Each of <n> <center> <sigma> <pole-weight> <width> <tension-sigma> <floor-center> <floor-sigma> <tmin> <tmax> <vel>
 can be a number (constant), a list (one per chord, the last value repeated) or a BPF (sampled evenly from the
 first to the last x), e.g. a rising <floor-center> - harmony getting denser through the whole film.
@@ -556,8 +572,9 @@ Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.
                  (mapcar #'(lambda (w) (if w (list (max 0 (min 1 w)) (- 1 (max 0 (min 1 w)))) '(1 0.7)))
                          (spiral-param-list pole-weight n-chords))))
          (vs (mapcar #'(lambda (v) (max 1 (min 127 (round v)))) (spiral-param-list (or vel 80) n-chords)))
-         (dur (or dur 1000))
-         (onsets (loop for i from 0 below n-chords collect (* i dur)))
+         (od (multiple-value-list (revolutions-onsets-durs dur n-chords box)))
+         (onsets (first od))
+         (ds (second od))
          (pats (revolutions-chord-patterns pattern onsets))
          (pss (spiral-param-list (or pattern-shift 0) n-chords))
          (plans (loop for i from 0 below n-chords
@@ -595,7 +612,7 @@ Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.
     (let* ((seq (make-instance 'chord-seq
                                :lmidic chords
                                :lonset onsets
-                               :ldur (mapcar #'(lambda (c) (make-list (length c) :initial-element dur)) chords)
+                               :ldur (mapcar #'(lambda (c d) (make-list (length c) :initial-element d)) chords ds)
                                :lvel (mapcar #'(lambda (c v) (make-list (length c) :initial-element v)) chords vs)))
            (nx (loop for o in onsets for c in chords append (make-list (length c) :initial-element o)))
            (ny (loop for c in chords append c))
@@ -621,7 +638,7 @@ Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.
               (make-instance 'chord-seq
                              :lmidic full
                              :lonset onsets
-                             :ldur (mapcar #'(lambda (c) (make-list (length c) :initial-element dur)) full)
+                             :ldur (mapcar #'(lambda (c d) (make-list (length c) :initial-element d)) full ds)
                              :lvel (mapcar #'(lambda (c v) (make-list (length c) :initial-element v)) full vs))))))
 
 ;;; Pudelko z opcjonalnymi wyjsciami 4, 5 i 6 (jak pole-chord-seq: > dodaje, < usuwa).
@@ -1082,6 +1099,15 @@ the drawn fraction unchanged), random pattern (sum 7 or 19)."
                         (equal (revolutions-time-value sg 8000) '(7)) (null (revolutions-time-value sg 20000))
                         (equal (revolutions-time-value (revolutions-time-segments '((1000 (7)))) 0) '(7))
                         (not (revolutions-time-list-p '(2 1 4))) (not (revolutions-time-list-p '(:random 1))))))
+           (list "dur in time: onsets and durations"
+                 (multiple-value-bind (ons ds) (revolutions-onsets-durs '((0 1000) (3000 500) (4000 250)) 8 "test")
+                   (and (equal ons '(0 1000 2000 3000 3500 4000 4250 4500))
+                        (equal ds '(1000 1000 1000 500 500 250 250 250))
+                        (equal (multiple-value-list (revolutions-onsets-durs 600 3 "test")) '((0 600 1200) (600 600 600))))))
+           (list "pole-chord-seq-revolutions: dur in time"
+                 (let ((sq (first (multiple-value-list (pole-chord-seq-revolutions "A" 8 :dur '((0 1000) (3000 500)))))))
+                   (and (equal (subseq (lonset sq) 0 8) '(0 1000 2000 3000 3500 4000 4500 5000))   ; OM adds the end onset
+                        (equal (mapcar #'first (ldur sq)) '(1000 1000 1000 500 500 500 500 500)))))
            (list "pole-chord-seq-revolutions: pattern in time"
                  (let* ((r (multiple-value-list
                             (pole-chord-seq-revolutions "A" 12 :width 3 :offset :uniform :dur 500
