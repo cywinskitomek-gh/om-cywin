@@ -467,6 +467,37 @@ Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.
                                     :band band)
                 tt pole off x)))))
 
+;;; Wartosci zmieniane w czasie (pole-chord-seq-revolutions: :pattern): ((ms wartosc) ...) -
+;;; od czasu ms (onset akordu) obowiazuje wartosc; przed pierwszym czasem - pierwsza wartosc.
+
+(defun revolutions-time-list-p (x)   ; ukryj
+  "True for a list of pairs ((ms value) ...), e.g. ((0 (2 1 4)) (8000 (7)))."
+  (and (consp x)
+       (every #'(lambda (e) (and (consp e) (realp (first e)) (consp (cdr e)) (null (cddr e)))) x)))
+
+(defun revolutions-time-segments (x)   ; ukryj
+  "Pairs ((ms value) ...) sorted by ms."
+  (sort (mapcar #'copy-list x) #'< :key #'first))
+
+(defun revolutions-time-value (segs onset)   ; ukryj
+  "Value of the last pair of SEGS (sorted) with ms <= ONSET; before the first ms - the first value."
+  (let ((v (second (first segs))))
+    (dolist (sg segs v)
+      (if (<= (first sg) onset) (setf v (second sg)) (return v)))))
+
+(defun revolutions-chord-patterns (pattern onsets)   ; ukryj
+  "Pattern of every chord (resolved steps or nil): PATTERN as in resolve-tension-pattern (one for the whole run,
+a random one drawn once) or pairs ((ms pattern) ...) - from that onset on (a random one drawn once for its segment)."
+  (if (revolutions-time-list-p pattern)
+      (let ((segs (mapcar #'(lambda (sg)
+                              (let ((pat (resolve-tension-pattern (second sg))))
+                                (om-print (format nil "from ~a ms: ~a" (first sg) (or pat "no pattern")) "tension pattern")
+                                (list (first sg) pat)))
+                          (revolutions-time-segments pattern))))
+        (mapcar #'(lambda (o) (revolutions-time-value segs o)) onsets))
+      (let ((pat (resolve-tension-pattern pattern)))
+        (mapcar #'(lambda (o) (declare (ignore o)) pat) onsets))))
+
 (defmethod! pole-chord-seq-revolutions ((letter t) (n-chords integer) &key (n 5) (center 6000) (sigma 1200)
                                         (pole-weight nil) (width 1) (offset nil) (tension-sigma 0.5)
                                         (floors nil) (floor-center 100) (floor-sigma 24) (tmin 0) (tmax 285)
@@ -489,6 +520,9 @@ first to the last x), e.g. a rising <floor-center> - harmony getting denser thro
 <pattern> - allowed tensions, as in pick-pole-tension-revolutions (steps counted from the pole drawn for each chord,
 on its floor, rounded): works at the end, on the rounded tension - the letter and the hue stay as drawn;
 a random pattern (:random, (:random o)) is drawn once for the whole sequence and printed in the Listener.
+<pattern> can also change in time: pairs ((ms pattern) ...), e.g. ((0 (2 1 4)) (8000 (7)) (16000 :random) (24000 nil)) -
+from the chord with onset 8000 ms on the pattern (7), from 16000 ms a random one (drawn once for this segment),
+from 24000 ms no pattern; before the first time - the first pattern. Every segment is printed in the Listener.
 <pattern-shift> - the pattern shifted against the pole, as in pick-pole-tension-revolutions; a number, a list
 (one per chord) or a BPF, like <vel>.
 Before drawing the chance of acceptance of every chord is printed in the Listener (one line per chord);
@@ -507,7 +541,6 @@ Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.
          (k (spiral-letter-index letter))
          (poles (list (revolutions-grot k) (revolutions-pole-2 k)))
          (matrix (revolutions-matrix))
-         (dur (or dur 1000))
          (cs (spiral-param-list (or center 6000) n-chords))
          (ss (spiral-param-list (or sigma 1200) n-chords))
          (ns (mapcar #'(lambda (x) (max 1 (round x))) (spiral-param-list (or n 5) n-chords)))
@@ -523,8 +556,9 @@ Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.
                  (mapcar #'(lambda (w) (if w (list (max 0 (min 1 w)) (- 1 (max 0 (min 1 w)))) '(1 0.7)))
                          (spiral-param-list pole-weight n-chords))))
          (vs (mapcar #'(lambda (v) (max 1 (min 127 (round v)))) (spiral-param-list (or vel 80) n-chords)))
+         (dur (or dur 1000))
          (onsets (loop for i from 0 below n-chords collect (* i dur)))
-         (pat (resolve-tension-pattern pattern))
+         (pats (revolutions-chord-patterns pattern onsets))
          (pss (spiral-param-list (or pattern-shift 0) n-chords))
          (plans (loop for i from 0 below n-chords
                       collect (revolutions-plan poles (nth i pw) floors (nth i fcs) (nth i fss))))
@@ -544,7 +578,7 @@ Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132.
                            (reduce #'min chances))))
     (loop for i from 0 below n-chords
           do (multiple-value-bind (x pole off) (revolutions-draw (nth i plans) (nth i specs) (nth i los) (nth i his))
-               (let* ((tt (revolutions-pattern-tension (revolutions-round x) x off pat (nth i los) (nth i his) (nth i pss)))
+               (let* ((tt (revolutions-pattern-tension (revolutions-round x) x off (nth i pats) (nth i los) (nth i his) (nth i pss)))
                       (ch (gauss-pick-pitches (nth tt matrix) (nth i ns)
                                               :center (nth i cs) :sigma (nth i ss) :weights (or weights :normal)
                                               :band band)))
@@ -1042,6 +1076,21 @@ the drawn fraction unchanged), random pattern (sum 7 or 19)."
                                                                :pattern-shift '(0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3))))))
                    (loop for r in rs for i from 0
                          always (= (mod (- (nth 7 r) (revolutions-round (+ (- (nth 10 r) (nth 9 r)) (if (< i 20) 0 3)))) 7) 0))))
+           (list "time pairs: segments"
+                 (let ((sg (revolutions-time-segments '((8000 (7)) (0 (2 1 4)) (16000 nil)))))
+                   (and (equal (revolutions-time-value sg 0) '(2 1 4)) (equal (revolutions-time-value sg 7999) '(2 1 4))
+                        (equal (revolutions-time-value sg 8000) '(7)) (null (revolutions-time-value sg 20000))
+                        (equal (revolutions-time-value (revolutions-time-segments '((1000 (7)))) 0) '(7))
+                        (not (revolutions-time-list-p '(2 1 4))) (not (revolutions-time-list-p '(:random 1))))))
+           (list "pole-chord-seq-revolutions: pattern in time"
+                 (let* ((r (multiple-value-list
+                            (pole-chord-seq-revolutions "A" 12 :width 3 :offset :uniform :dur 500
+                                                        :pattern '((0 (7)) (3000 nil) (4000 :random)))))
+                        (rows (third r)))
+                   (and (loop for rw in (subseq rows 0 6)   ; onsets 0..2500: pattern (7)
+                              always (zerop (mod (- (nth 7 rw) (revolutions-round (- (nth 10 rw) (nth 9 rw)))) 7)))
+                        (loop for rw in (subseq rows 6 8)   ; 3000, 3500: no pattern
+                              always (= (nth 7 rw) (revolutions-round (nth 10 rw)))))))
            (list "random pattern: sum 7 or 19" (member (reduce #'+ rnd) '(7 19)))))
          (bad (loop for (name ok) in checks unless ok collect name)))
     (om-print (if bad (format nil "ERROR in: ~{~a~^, ~}" bad) "OK") "alfabet-revolutions-pattern-test:")
