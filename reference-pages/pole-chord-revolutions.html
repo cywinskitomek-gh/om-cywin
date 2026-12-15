@@ -205,6 +205,15 @@ P,UL,LI, TD {
 <td>&nbsp;</td>
 </tr>
 <tr>
+<tr>
+<td width=40>&nbsp;</td>
+<td>
+- <font color=333366><b>pattern-shift</b></font>
+</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+<tr>
 </table>
 </tr>
 <tr><td colspan=2>
@@ -214,7 +223,7 @@ pick-pole-tension-revolutions (&lt;pole-weights&gt; &lt;floors&gt; &lt;floor-cen
 &lt;tmin&gt; &lt;tmax&gt;, the chance printed in the Listener), the matrix list of midic for this tension rounded to a whole<br>
 number (n-harm 3, toler 2, range 2100..10800) and from it &lt;n&gt; notes picked with register weights<br>
 (&lt;weights&gt; :normal with &lt;center&gt; and &lt;sigma&gt; in midicents, :pascal or a list of weights; &lt;band&gt; - as in gauss-pick-pitches).<br>
-&lt;pattern&gt; - allowed tensions, as in pick-pole-tension-revolutions: works at the end, on the rounded tension<br>
+&lt;pattern&gt; &lt;pattern-shift&gt; - allowed tensions, as in pick-pole-tension-revolutions: works at the end, on the rounded tension<br>
 (the matrix list of midic is taken for the tension of the pattern; the letter and the hue stay as drawn).<br>
 Outputs 2-5 as outputs 1-4 of pick-pole-tension-revolutions.<br>
 Call it in a loop (e.g. omloop, mapcar) to get a sequence of lists of midic.<br>
