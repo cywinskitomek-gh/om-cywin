@@ -1121,3 +1121,61 @@ the drawn fraction unchanged), random pattern (sum 7 or 19)."
          (bad (loop for (name ok) in checks unless ok collect name)))
     (om-print (if bad (format nil "ERROR in: ~{~a~^, ~}" bad) "OK") "alfabet-revolutions-pattern-test:")
     (null bad)))
+
+;;; --------------------------- liczba akordow dla :dur w czasie --------------
+
+(defmethod! n-chords-revolutions ((times list) (durs list))
+  :icon 9123
+  :initvals '((0 8000 16000 24000) (1000 500 250))
+  :indoc '("time caesuras (ms): where the <dur> values start, the total length of the run last"
+           "<dur> values (ms), one per caesura")
+  :outdoc '("number of chords")
+  :doc "Number of chords (n-chords) for pole-chord-seq-revolutions with <dur> changing in time.
+<times> - the caesuras in ms where the <dur> values start, with the total length of the run as the last value;
+<durs> - the <dur> values, one per caesura. E.g. (0 8000 16000 24000) and (1000 500 250): from 0 ms chords every
+1000 ms, from 8000 every 500, from 16000 every 250, up to 24000 ms - 8 + 16 + 32 = 56 chords.
+Without the 0 at the start ((8000 16000 24000) with three values) the first value counts from 0.
+Chords are counted as pole-chord-seq-revolutions places them (a new value counts from the first chord whose onset
+reaches its caesura; durations rounded to whole ms); a chord counts when its onset lies before the total length.
+The caesuras without the total length and the values make the pairs for <dur>: ((0 1000) (8000 500) (16000 250)).
+Alfabet Revolutions (spiral of 12) - do not mix with boxes of the spiral of 132."
+  (let* ((box "n-chords-revolutions")
+         (ts (copy-list times))
+         (ds (copy-list durs)))
+    (unless (and ts ds (every #'realp ts) (every #'realp ds))
+      (om-message-abort (format nil "~a: <times> and <durs> must be lists of numbers" box)))
+    (cond ((= (length ts) (1+ (length ds))))
+          ((and (= (length ts) (length ds)) (> (first ts) 0)) (push 0 ts))
+          (t (om-message-abort
+              (format nil "~a: ~D caesuras and ~D values - give one more caesura than values (the total length last)"
+                      box (length ts) (length ds)))))
+    (unless (apply #'< ts)
+      (om-message-abort (format nil "~a: the caesuras ~a must grow" box ts)))
+    (let ((segs (mapcar #'list (butlast ts) ds))
+          (total (car (last ts)))
+          (tm 0) (n 0))
+      (loop while (< tm total)
+            do (let ((d (round (revolutions-time-value segs tm))))
+                 (when (< d 1)
+                   (om-message-abort (format nil "~a: <dur> ~a at ~a ms - durations must be at least 1 ms" box d tm)))
+                 (incf n) (incf tm d)))
+      n)))
+
+(defun n-chords-revolutions-test ()   ; ukryj
+  "n-chords-revolutions: known counts, caesuras without 0, uneven durations, agreement with the onsets of
+pole-chord-seq-revolutions (revolutions-onsets-durs)."
+  (let* ((checks
+          (list
+           (list "0 8000 16000 24000 / 1000 500 250 -> 56"
+                 (= (n-chords-revolutions '(0 8000 16000 24000) '(1000 500 250)) 56))
+           (list "without 0 -> 56" (= (n-chords-revolutions '(8000 16000 24000) '(1000 500 250)) 56))
+           (list "0 1000 / 300 -> 4 (0 300 600 900)" (= (n-chords-revolutions '(0 1000) '(300)) 4))
+           (list "0 3000 5000 / 1000 1500 -> 5 (0 1000 2000 3000 4500)"
+                 (= (n-chords-revolutions '(0 3000 5000) '(1000 1500)) 5))
+           (list "agreement with pole-chord-seq-revolutions onsets"
+                 (let* ((n (n-chords-revolutions '(0 3000 7000 9000) '(700 450 1000)))
+                        (ons (revolutions-onsets-durs '((0 700) (3000 450) (7000 1000)) (1+ n) "test")))
+                   (and (< (nth (1- n) ons) 9000) (>= (nth n ons) 9000))))))
+         (bad (loop for (name ok) in checks unless ok collect name)))
+    (om-print (if bad (format nil "ERROR in: ~{~a~^, ~}" bad) "OK") "n-chords-revolutions-test:")
+    (null bad)))

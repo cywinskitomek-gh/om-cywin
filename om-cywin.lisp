@@ -87,6 +87,7 @@
       (
         chseq->tension-text-revolutions
         letter-tension-poles-revolutions
+        n-chords-revolutions
         pick-pole-tension-revolutions
         pole-chord-revolutions
         pole-chord-seq-revolutions
