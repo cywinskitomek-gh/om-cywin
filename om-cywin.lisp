@@ -29,8 +29,8 @@
 (om-print (format nil "
 ;==============================================;
 ;                   om-cywin                   ;
-;                 ver. 1.0.023                 ;
-;              2026-12-13 01:00:00             ;
+;                 ver. 1.0.024                 ;
+;              2026-12-16 14:20:00             ;
 ;              by Tomasz Cywinski              ;
 ;     code written with Claude (Anthropic)     ;
 ;==============================================;
@@ -506,6 +506,7 @@
         0&natural-ser
         collatz
         interpole2
+        prime-p
       )
     nil)
 
